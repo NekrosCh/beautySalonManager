@@ -1,0 +1,757 @@
+{
+  "appointments": [
+    {
+      "id": 1,
+      "date": "2026-10-18T01:10",
+      "name": "Alex Smith",
+      "service": {
+        "name": "Manicure",
+        "specialist": {
+          "name": "Olga",
+          "id": 79434343476
+        }
+      },
+      "phone": "+1 948 945 344",
+      "canceled": false
+    },
+    {
+      "id": 2,
+      "date": "2025-12-01T15:15",
+      "name": "Sam Smith",
+      "service": {
+        "name": "Pedicure",
+        "specialist": {
+          "name": "Irina",
+          "id": 79434443470
+        }
+      },
+      "phone": "+1 746 235 890",
+      "canceled": false
+    },
+    {
+      "id": 3,
+      "date": "2025-12-30T09:00",
+      "name": "Alex Collson",
+      "service": {
+        "name": "Manicure",
+        "specialist": {
+          "name": "Kolya",
+          "id": 79333334021
+        }
+      },
+      "phone": "+1 238 545 045",
+      "canceled": true
+    },
+    {
+      "id": 4,
+      "date": "2026-09-19T01:20",
+      "name": "Kim Paul",
+      "service": {
+        "name": "Cleaning",
+        "specialist": {
+          "name": "Olga",
+          "id": 79434343476
+        }
+      },
+      "phone": "+1 928 345 356",
+      "canceled": false
+    },
+    {
+      "id": 5,
+      "date": "2025-12-16T10:00",
+      "name": "Innes Olaf",
+      "service": {
+        "name": "Haircut",
+        "specialist": {
+          "name": "Elena",
+          "id": 79837843316
+        }
+      },
+      "phone": "+1 458 895 888",
+      "canceled": false
+    },
+    {
+      "id": 6,
+      "date": "2025-12-18T14:00",
+      "name": "Yan Somer",
+      "service": {
+        "name": "Haircut",
+        "specialist": {
+          "name": "Katya",
+          "id": 79445993568
+        }
+      },
+      "phone": "+1 678 995 484",
+      "canceled": false
+    },
+    {
+      "id": 7,
+      "date": "2025-12-10T13:00",
+      "name": "John Cena",
+      "service": {
+        "name": "Beard",
+        "specialist": {
+          "name": "Olya",
+          "id": 73932333319
+        }
+      },
+      "phone": "+1 333 835 438",
+      "canceled": false
+    },
+    {
+      "name": "Vic",
+      "service": {
+        "name": "Haircut",
+        "specialist": {
+          "name": "Katya",
+          "id": 79445993568
+        }
+      },
+      "phone": "+7 954 545 545",
+      "date": "2026-11-04T19:00",
+      "canceled": true,
+      "id": 1739908977458
+    },
+    {
+      "id": 34534535,
+      "date": "2026-09-30T09:00",
+      "name": "Alex Collson",
+      "service": {
+        "name": "Haircut",
+        "specialist": {
+          "name": "Sveta",
+          "id": 79781215830
+        }
+      },
+      "phone": "+1 238 545 045",
+      "canceled": false
+    },
+    {
+      "id": 353453453453456,
+      "date": "2026-11-30T09:00",
+      "name": "Alex Collson",
+      "service": {
+        "name": "Beard",
+        "specialist": {
+          "name": "Sally tif",
+          "id": 78993334080
+        }
+      },
+      "phone": "+1 238 545 045",
+      "canceled": true
+    },
+    {
+      "name": "Sanchez Fin",
+      "service": {
+        "name": "Haircut",
+        "specialist": {
+          "name": "Elena",
+          "id": 79837843316
+        }
+      },
+      "phone": "+7 768 434 88 88",
+      "date": "2025-10-30T17:00",
+      "canceled": false,
+      "id": 1742682525530
+    },
+    {
+      "name": "Kolli wo",
+      "service": {
+        "name": "Coloring",
+        "specialist": {
+          "name": "Katya",
+          "id": 79445993568
+        }
+      },
+      "phone": "+7 934 308 05 82",
+      "date": "2026-11-13T20:00",
+      "canceled": false,
+      "id": 1742683110957
+    },
+    {
+      "name": "Sanchez Fin",
+      "service": {
+        "name": "Coloring",
+        "specialist": {
+          "name": "Elena",
+          "id": 79837843316
+        }
+      },
+      "phone": "+7 768 434 88 88",
+      "date": "2026-11-10T14:00",
+      "canceled": false,
+      "id": 1742683267197
+    },
+    {
+      "name": "Rita Ulfar",
+      "service": {
+        "name": "Manicure",
+        "specialist": {
+          "id": "79434443470",
+          "name": "Irina"
+        }
+      },
+      "phone": "+7 945 678 32 59",
+      "date": "2025-01-25T18:00",
+      "canceled": false,
+      "id": 1763294346720
+    },
+    {
+      "name": "Harper",
+      "service": {
+        "name": "Pedicure",
+        "specialist": {
+          "id": "73932333319",
+          "name": "Olya"
+        }
+      },
+      "phone": "+7 954 378 54 89",
+      "date": "2026-04-14T14:00",
+      "canceled": false,
+      "id": 1763295132004
+    },
+    {
+      "name": "Willy",
+      "service": {
+        "name": "Haircut",
+        "specialist": {
+          "id": "79837843316",
+          "name": "Elena"
+        }
+      },
+      "phone": "+7 955 455 55 58",
+      "date": "2026-03-05T14:00",
+      "canceled": false,
+      "id": 1763295976035
+    },
+    {
+      "name": "Katya Id",
+      "service": {
+        "name": "Cleaning",
+        "specialist": {
+          "id": "79434343476",
+          "name": "Olga"
+        }
+      },
+      "phone": "+7 954 345 90 10",
+      "date": "2026-05-10T16:34",
+      "canceled": false,
+      "id": 1763296080718
+    },
+    {
+      "name": "odi fri",
+      "service": {
+        "name": "Haircut",
+        "specialist": {
+          "id": "79837843316",
+          "name": "Elena"
+        }
+      },
+      "phone": "+7 950 555 87 40",
+      "date": "2026-05-10T10:00",
+      "canceled": false,
+      "id": 1767698198682
+    },
+    {
+      "name": "odi fri",
+      "service": {
+        "name": "Manicure",
+        "specialist": {
+          "id": "79434343476",
+          "name": "Olga"
+        }
+      },
+      "phone": "+7 950 555 87 40",
+      "date": "2026-06-04T19:00",
+      "canceled": false,
+      "id": 1767698377098
+    },
+    {
+      "name": "odi fri",
+      "service": {
+        "name": "Pedicure",
+        "specialist": {
+          "id": "79434443470",
+          "name": "Irina"
+        }
+      },
+      "phone": "+7 950 555 87 40",
+      "date": "2026-06-14T14:00",
+      "canceled": false,
+      "id": 1767725118078
+    },
+    {
+      "name": "odi fri",
+      "service": {
+        "name": "Coloring",
+        "specialist": {
+          "id": "79837843316",
+          "name": "Elena"
+        }
+      },
+      "phone": "+7 950 555 87 40",
+      "date": "2026-04-11T14:00",
+      "canceled": false,
+      "id": 1767725465069
+    },
+    {
+      "name": "odi fri",
+      "service": {
+        "name": "Cleaning",
+        "specialist": {
+          "id": "79434343476",
+          "name": "Olga"
+        }
+      },
+      "phone": "+7 950 555 87 40",
+      "date": "2026-08-30T17:00",
+      "canceled": false,
+      "id": 1767726135708
+    },
+    {
+      "name": "odi fri",
+      "service": {
+        "name": "Beard",
+        "specialist": {
+          "id": "79837843316",
+          "name": "Elena"
+        }
+      },
+      "phone": "+7 950 555 87 40",
+      "date": "2026-04-13T20:00",
+      "canceled": false,
+      "id": 1767726607961
+    },
+    {
+      "name": "odi fri",
+      "service": {
+        "name": "Manicure",
+        "specialist": {
+          "id": "79434443470",
+          "name": "Irina"
+        }
+      },
+      "phone": "+7 950 555 87 40",
+      "date": "2026-06-08T19:00",
+      "canceled": false,
+      "id": 1767726776222
+    },
+    {
+      "name": "odi fri",
+      "service": {
+        "name": "Haircut",
+        "specialist": {
+          "id": "79781215830",
+          "name": "Sveta"
+        }
+      },
+      "phone": "+7 950 555 87 40",
+      "date": "2026-03-23T17:00",
+      "canceled": false,
+      "id": 1767731997673
+    },
+    {
+      "name": "Kolli wo",
+      "service": {
+        "name": "Coloring",
+        "specialist": {
+          "id": "79837843316",
+          "name": "Elena"
+        }
+      },
+      "phone": "+7 934 308 05 82",
+      "date": "2026-06-04T19:00",
+      "canceled": false,
+      "id": 1767732368827
+    },
+    {
+      "name": "Kolli wo",
+      "service": {
+        "name": "Pedicure",
+        "specialist": {
+          "id": "79434443470",
+          "name": "Irina"
+        }
+      },
+      "phone": "+7 934 308 05 82",
+      "date": "2026-12-10T16:34",
+      "canceled": false,
+      "id": 1767732749997
+    }
+  ],
+  "users": [
+    {
+      "login": "admin",
+      "password": "admin",
+      "id": "admin"
+    }
+  ],
+  "customers": [
+    {
+      "id": 1948945344,
+      "name": "Alex Smith",
+      "services": [
+        "Manicure"
+      ],
+      "phone": "+1 948 945 344",
+      "email": "eghfgh@gmail.com",
+      "age": "34"
+    },
+    {
+      "id": 1746235890,
+      "name": "Sam Smith",
+      "services": [
+        "Pedicure"
+      ],
+      "phone": "+1 746 235 890",
+      "email": "samssm@gmail.com",
+      "age": "45"
+    },
+    {
+      "id": 1238545045,
+      "name": "Alex Collson",
+      "services": [
+        "Manicure",
+        "Haircut",
+        "Beard"
+      ],
+      "phone": "+1 238 545 045",
+      "email": "aCol@gmail.com",
+      "age": "22"
+    },
+    {
+      "id": 1928345356,
+      "name": "Kim Paul",
+      "services": [
+        "Cleaning"
+      ],
+      "phone": "+1 928 345 356",
+      "email": "",
+      "age": ""
+    },
+    {
+      "id": 1458895888,
+      "name": "Innes Olaf",
+      "services": [
+        "Haircut"
+      ],
+      "phone": "+1 458 895 888",
+      "email": "",
+      "age": ""
+    },
+    {
+      "id": 1678995484,
+      "name": "Yan Somer",
+      "services": [
+        "Haircut"
+      ],
+      "phone": "+1 678 995 484",
+      "email": "",
+      "age": ""
+    },
+    {
+      "id": 1333835438,
+      "name": "John Cena",
+      "services": [
+        "Beard"
+      ],
+      "phone": "+1 333 835 438",
+      "email": "",
+      "age": ""
+    },
+    {
+      "name": "Vic",
+      "services": [
+        "Haircut"
+      ],
+      "phone": "+7 954 545 545",
+      "id": 7954545545,
+      "email": "",
+      "age": ""
+    },
+    {
+      "id": 77684348888,
+      "name": "Sanchez Fin",
+      "services": [
+        "Haircut"
+      ],
+      "phone": "+7 768 434 88 88",
+      "email": "",
+      "age": ""
+    },
+    {
+      "id": 79564885001,
+      "name": "Jolly",
+      "services": [],
+      "phone": "+7 956 488 50 01",
+      "email": "fgd@gmail.com",
+      "age": "46"
+    },
+    {
+      "id": 79456783259,
+      "name": "Rita Ulfar",
+      "services": [
+        "Manicure"
+      ],
+      "phone": "+7 945 678 32 59",
+      "email": "",
+      "age": ""
+    },
+    {
+      "id": 79543785489,
+      "name": "Harper",
+      "services": [
+        "Pedicure"
+      ],
+      "phone": "+7 954 378 54 89",
+      "email": "",
+      "age": ""
+    },
+    {
+      "name": "Katya Id",
+      "services": [
+        "Cleaning"
+      ],
+      "phone": "+7 954 345 90 10",
+      "id": 79543459010,
+      "email": "fkjdhfjk@gmail.com",
+      "age": "22"
+    },
+    {
+      "name": "Willy",
+      "services": [
+        "Haircut"
+      ],
+      "phone": "+7 955 455 55 58",
+      "id": 79554555558,
+      "email": "eefj@gmail.com",
+      "age": "35"
+    },
+    {
+      "id": 79505558740,
+      "name": "odi fri",
+      "services": [
+        "Haircut",
+        "Coloring",
+        "Beard",
+        "Manicure",
+        "Pedicure",
+        "Cleaning"
+      ],
+      "phone": "+7 950 555 87 40",
+      "email": "",
+      "age": ""
+    },
+    {
+      "id": 79343080582,
+      "name": "Kolli wo",
+      "services": [
+        "Coloring",
+        "Pedicure"
+      ],
+      "phone": "+7 934 308 05 82",
+      "email": "dfsdf@gmail.com",
+      "age": "34"
+    }
+  ],
+  "specialists": [
+    {
+      "id": 79434343476,
+      "name": "Olga",
+      "services": [
+        "Manicure",
+        "Cleaning",
+        "Pedicure"
+      ],
+      "phone": "+7 943 434 34 76"
+    },
+    {
+      "id": 79781215830,
+      "name": "Sveta",
+      "services": [
+        "Haircut",
+        "Beard"
+      ],
+      "phone": "+7 978 121 58 30"
+    },
+    {
+      "id": 79434443470,
+      "name": "Irina",
+      "services": [
+        "Manicure",
+        "Cleaning",
+        "Pedicure"
+      ],
+      "phone": "+7 943 444 34 70"
+    },
+    {
+      "id": 79837843316,
+      "name": "Elena",
+      "services": [
+        "Haircut",
+        "Beard",
+        "Coloring"
+      ],
+      "phone": "+7 983 784 33 16"
+    },
+    {
+      "id": 79445993568,
+      "name": "Katya",
+      "services": [
+        "Haircut",
+        "Beard",
+        "Coloring"
+      ],
+      "phone": "+7 944 599 35 68"
+    },
+    {
+      "id": 79333334021,
+      "name": "Kolya",
+      "services": [
+        "Manicure",
+        "Beard"
+      ],
+      "phone": "+7 933 333 40 21"
+    },
+    {
+      "id": 73932333319,
+      "name": "Olya",
+      "services": [
+        "Pedicure",
+        "Beard"
+      ],
+      "phone": "+7 393 233 33 19"
+    },
+    {
+      "id": 78993334080,
+      "name": "Sally tif",
+      "services": [
+        "Pedicure",
+        "Beard"
+      ],
+      "phone": "+7 899 333 40 80"
+    }
+  ],
+  "services": [
+    "Manicure",
+    "Cleaning",
+    "Pedicure",
+    "Haircut",
+    "Beard",
+    "Coloring"
+  ],
+  "materials": [
+    {
+      "id": "gel",
+      "name": "Gel",
+      "quantity": 10
+    },
+    {
+      "id": "napkins",
+      "name": "Napkins",
+      "quantity": 13
+    },
+    {
+      "id": "shampoo",
+      "name": "Shampoo",
+      "quantity": 19
+    },
+    {
+      "id": "hair-wax",
+      "name": "Hair wax",
+      "quantity": 3
+    },
+    {
+      "id": "scissors",
+      "name": "Scissors",
+      "quantity": 14
+    },
+    {
+      "id": "comb",
+      "name": "Comb",
+      "quantity": 5
+    },
+    {
+      "id": "shearer",
+      "name": "Shearer",
+      "quantity": 4
+    },
+    {
+      "id": "beard-oil",
+      "name": "Beard oil",
+      "quantity": 10
+    },
+    {
+      "id": "razor",
+      "name": "Razor",
+      "quantity": 9
+    },
+    {
+      "id": "hair-dye",
+      "name": "Hair dye",
+      "quantity": 13
+    }
+  ],
+  "materialsOrder": [
+    {
+      "id": "1765126478532",
+      "order": [
+        {
+          "id": "shampoo",
+          "name": "Shampoo",
+          "quantity": 3
+        },
+        {
+          "id": "beard-oil",
+          "name": "Beard oil",
+          "quantity": 2
+        },
+        {
+          "id": "napkins",
+          "name": "Napkins",
+          "quantity": 3
+        }
+      ]
+    },
+    {
+      "id": "1765126536705",
+      "order": [
+        {
+          "id": "napkins",
+          "name": "Napkins",
+          "quantity": 2
+        },
+        {
+          "id": "shampoo",
+          "name": "Shampoo",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "id": "1765128083537",
+      "order": [
+        {
+          "id": "gel",
+          "name": "Gel",
+          "quantity": 1
+        },
+        {
+          "id": "napkins",
+          "name": "Napkins",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "id": "1765218835481",
+      "order": [
+        {
+          "id": "gel",
+          "name": "Gel",
+          "quantity": 6
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+.custRecItem {
+	font-weight: 600;
+	font-size: 15px;
+	color: rgba(0, 0, 0, 0.7);
+	display: grid;
+	grid-template-columns: repeat(2, 1fr);
+	grid-template-rows: repeat(2, 1fr);
+	border-bottom: 1px solid rgba(0, 0, 0, 0.6);
+	row-gap: 10px;
+	padding-bottom: 10px;
+	margin-top: 15px;
+}
+
+.records__service {
+	grid-column: 1 / 2;
+}
+
+.records__specialist {
+	grid-row: 2 / 3;
+	grid-column: 1 / 2;
+}
+
+.records__date {
+	grid-row: 2 / 3;
+	grid-column: 2 / 3;
+}

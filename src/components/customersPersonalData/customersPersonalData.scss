@@ -1,0 +1,20 @@
+.CPData {
+	width: 207px;
+	min-height: 355px;
+	ul {
+		margin-top: 25px;
+		font-weight: 600;
+		font-size: 15px;
+		color: rgba(0, 0, 0, 0.7);
+		display: flex;
+		flex-wrap: nowrap;
+		flex-direction: column;
+		gap: 15px;
+	}
+}
+
+.CPAvatar {
+	width: 135px;
+	height: 135px;
+	object-fit: cover;
+}

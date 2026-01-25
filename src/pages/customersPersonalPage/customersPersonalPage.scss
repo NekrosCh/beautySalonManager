@@ -1,0 +1,46 @@
+@import "../../style/variables.scss";
+.cPPage {
+	margin-top: 50px;
+	padding: 25px 30px;
+	box-shadow: 5px 5px 15px 0 rgba(0, 0, 0, 0.25);
+	background: #fff;
+	min-height: 573px;
+	&__title {
+		font-weight: 600;
+		font-size: 20px;
+		color: rgba(0, 0, 0, 0.7);
+		text-align: center;
+	}
+	&__wrap {
+		margin-top: 50px;
+		display: grid;
+		grid-template-columns: 207px 400px;
+		column-gap: 131px;
+	}
+	&__reload {
+		padding: 10px 20px;
+		width: 150px;
+		height: 40px;
+		margin: 30px auto 0 auto;
+		background: $inputs;
+		border: 1px solid rgba(0, 0, 0, 0.4);
+		border-radius: 24px;
+		font-weight: 600;
+		font-size: 15px;
+		line-height: 20px;
+		color: #000000;
+		cursor: pointer;
+		&:disabled {
+			background: $disabled;
+		}
+	}
+}
+
+.cPersonalRecords {
+	&__title {
+		font-weight: 600;
+		font-size: 15px;
+		color: rgba(0, 0, 0, 0.7);
+		text-align: center;
+	}
+}

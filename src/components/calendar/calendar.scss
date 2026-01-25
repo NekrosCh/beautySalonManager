@@ -1,0 +1,31 @@
+@import "../../style/variables.scss";
+
+.calendar {
+	width: 280px;
+	// height: 272px;
+	background-color: #fff;
+	box-shadow: 5px 5px 20px rgba(0, 0, 0, 0.25);
+	&__btn {
+		width: 100%;
+		background-color: #fff;
+		height: 30px;
+		border: 1px solid rgba(0, 0, 0, 0.4);
+		font-weight: 600;
+		font-size: 14px;
+		color: rgba(0, 0, 0, 0.7);
+		&:hover {
+			cursor: pointer;
+			background-color: $inputs;
+		}
+	}
+
+	.react-calendar__tile--active {
+		background: #ebbbab;
+		&:enabled:hover {
+			background: #ebbbab;
+		}
+		&:enabled:focus {
+			background: #ebbbab;
+		}
+	}
+}

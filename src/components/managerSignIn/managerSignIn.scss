@@ -1,0 +1,74 @@
+@import "../../style/variables.scss";
+
+.singIn {
+	margin-top: 90px;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	width: 100%;
+	height: 70vh;
+	&__form {
+		padding: 20px;
+		width: 280px;
+		min-height: 244px;
+		box-shadow: 5px 5px 15px 0 rgba(0, 0, 0, 0.25);
+		background: #fff;
+		&-title {
+			font-weight: 600;
+			font-size: 15px;
+			color: rgba(0, 0, 0, 0.7);
+			text-align: center;
+		}
+		label {
+			margin-top: 15px;
+			display: block;
+			font-weight: 600;
+			font-size: 13px;
+			color: rgba(0, 0, 0, 0.7);
+			span {
+				color: $cancel;
+			}
+		}
+		input {
+			margin-top: 5px;
+			border: 1px solid rgba(0, 0, 0, 0.15);
+			height: 24px;
+			width: 100%;
+			background: $inputs;
+			padding: 10px;
+			font-weight: 600;
+			font-size: 13px;
+			color: rgba(0, 0, 0, 0.7);
+			span {
+				color: $cancel;
+			}
+		}
+		button {
+			display: block;
+			margin: 0 auto;
+			margin-top: 20px;
+			width: 150px;
+			height: 40px;
+			background-color: #fff;
+			cursor: pointer;
+			border-radius: 24px;
+			border: 1px solid rgba(0, 0, 0, 0.4);
+			font-weight: 600;
+			font-size: 15px;
+			color: rgba(0, 0, 0, 0.7);
+			transition: 0.3s all;
+			&:hover {
+				background-color: $inputs;
+			}
+			&:disabled {
+				background-color: $disabled;
+			}
+		}
+	}
+	&__status {
+		text-align: center;
+		margin-top: 20px;
+		font-size: 13px;
+		color: $cancel;
+	}
+}
