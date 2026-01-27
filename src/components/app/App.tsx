@@ -62,8 +62,10 @@ function App() {
 }
 
 function Root() {
-	// const adminIn = sessionStorage.getItem("adminSignIn");
-	const [adminSignIn, setAdminSignIn] = useState<boolean | string | null>(true);
+	const adminIn = sessionStorage.getItem("adminSignIn");
+	const [adminSignIn, setAdminSignIn] = useState<boolean | string | null>(
+		adminIn
+	);
 	return (
 		<main className="board">
 			{adminSignIn ? (
