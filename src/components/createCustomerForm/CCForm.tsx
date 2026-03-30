@@ -1,39 +1,46 @@
 import "./ccform.scss";
 import { ChangeEvent, FormEvent, useEffect, useState } from "react";
 import useCustomerService from "../../services/CustomerAndSpecialistService";
-import { ICustomer } from "../../shared/interfaces/customer.interface";
+import {
+	CustomerCreate,
+	ICustomer,
+} from "../../shared/interfaces/customer.interface";
 import useCustomersStore from "../../context/customerAndSpecialistsStore/customersAndSpecialistsStore";
-import { ISpecialist } from "../../shared/interfaces/specialist.interface";
+import {
+	ISpecialist,
+	SpecialistCreate,
+} from "../../shared/interfaces/specialist.interface";
 import { TypePeople } from "../customersList/CustomersList";
 import { Optional } from "utility-types";
 import Select from "react-select";
 import { useServicesService } from "../../services/ServicesService";
-import { IServicesOptional } from "../../shared/interfaces/services.interface";
+import { ISelectOptional } from "../../shared/interfaces/services.interface";
 import { customSelectStyle } from "../../utils/selectStyle";
-import useAppointmentService from "../../services/AppointmentService";
 
 interface IFormData extends ICustomer, ISpecialist {}
 
-export type FormData = Optional<IFormData, "email" | "age">;
+export type FormData = Optional<
+	IFormData,
+	"email" | "age" | "avatar_url" | "is_delete"
+>;
 
 function CCForm({ type }: { type: TypePeople }) {
 	const {
-		getCustomer,
-		createNewCustomer,
+		createNewPersonal,
 		getCustomers,
-		getSpecialist,
 		getSpecialists,
-		createNewSpecialist,
+		getPersonalByPhone,
+		createSpecialistServices,
 	} = useCustomerService();
-	const { addOldCustomerServices } = useAppointmentService();
+	// const { addOldCustomerServices } = useAppointmentService();
 	const changeCustomers = useCustomersStore((state) => state.changeCustomers);
 	const [formData, setFormData] = useState<FormData>({
 		name: "",
 		services: [],
 		phone: "",
-		id: "",
+		id: Date.now(),
 		email: "",
-		age: "",
+		age: null,
 	});
 
 	const { getServicesOptinal } = useServicesService();
@@ -41,11 +48,9 @@ function CCForm({ type }: { type: TypePeople }) {
 
 	const [creationStatus, setCreationStatus] = useState<boolean>(false);
 
-	const [selectOptions, setSelectOptions] = useState<IServicesOptional[]>([]);
+	const [selectOptions, setSelectOptions] = useState<ISelectOptional[]>([]);
 
-	const [selectedOptions, setSelectedOptions] = useState<IServicesOptional[]>(
-		[]
-	);
+	const [selectedOptions, setSelectedOptions] = useState<ISelectOptional[]>([]);
 
 	useEffect(() => {
 		getServicesOptinal()
@@ -53,94 +58,90 @@ function CCForm({ type }: { type: TypePeople }) {
 			.catch(() => console.log("Произошла ошибка загрузки Options"));
 	}, []);
 
-	const handleSubmit = (e: FormEvent<HTMLFormElement>, type: TypePeople) => {
+	const handleSubmit = async (
+		e: FormEvent<HTMLFormElement>,
+		type: TypePeople,
+	) => {
 		e.preventDefault();
 		setCreationStatus(true);
-		switch (type) {
-			case "customers":
-				if (formData.email && formData.age) {
-					const customer: ICustomer = {
-						id: +formData.phone.replace(/\D/g, ""),
-						name: formData.name,
-						services: formData.services,
-						phone: formData.phone,
-						email: formData.email,
-						age: formData.age,
-					};
-					getCustomer(formData.phone.replace(/\D/g, ""))
-						.then(() => {
-							setCreationStatus(false);
-							setCustomerAlredy(true);
-							console.log("Пользователь с таким телефоном уже существует");
-						})
-						.catch(() => {
-							addOldCustomerServices(customer.id)
-								.then((res) => {
-									customer.services = res;
-									setCustomerAlredy(false);
-									createNewCustomer(customer)
-										.then(() => {
-											setCreationStatus(false);
-											setFormData({
-												name: "",
-												services: [],
-												phone: "",
-												id: "",
-												email: "",
-												age: "",
-											});
-											getCustomers()
-												.then((res) => changeCustomers(res))
-												.catch(() => {
-													console.log("Не удалось загрузить список клиентов");
-												});
-										})
-										.catch(() => {
-											alert("Error while creating new customer");
-										});
-								})
-								.catch(() => {
-									console.log("Не удалось добавить сервисы");
-								});
-						});
-				}
-				break;
-			case "specialists":
-				const specialist = {
-					id: +formData.phone.replace(/\D/g, ""),
-					name: formData.name,
-					services: formData.services,
-					phone: formData.phone,
-				};
-				getSpecialist(formData.phone.replace(/\D/g, ""))
-					.then(() => {
-						setCreationStatus(false);
-						setCustomerAlredy(true);
-						console.log("Специалист с таким телефоном уже существует");
-					})
-					.catch(() => {
-						setCustomerAlredy(false);
-						createNewSpecialist(specialist)
-							.then(() => {
+		try {
+			const checkPersonal = await getPersonalByPhone(formData.phone, type);
+			console.log(checkPersonal);
+
+			if (Boolean(checkPersonal.length)) {
+				setCreationStatus(false);
+				setCustomerAlredy(true);
+				console.log("Пользователь с таким телефоном уже существует");
+				return;
+			}
+			switch (type) {
+				case "customers":
+					if (formData.email && formData.age) {
+						const customer: CustomerCreate = {
+							id: formData.id,
+							name: formData.name,
+							phone: formData.phone,
+							email: formData.email,
+							age: formData.age,
+							avatar_url: "",
+							is_delete: false,
+						};
+						createNewPersonal(customer, type)
+							.then((res) => {
+								console.log(`Пользователь ${res.name} создан`);
 								setCreationStatus(false);
-								setSelectedOptions([]);
 								setFormData({
 									name: "",
 									services: [],
 									phone: "",
-									id: "",
+									id: Date.now(),
+									email: "",
+									age: null,
 								});
-								getSpecialists()
+								setCustomerAlredy(false);
+								getCustomers()
 									.then((res) => changeCustomers(res))
 									.catch(() => {
-										console.log("Не удалось загрузить список специалистов");
+										console.log("Не удалось загрузить список клиентов");
 									});
 							})
 							.catch(() => {
-								alert("Error while creating new specialist");
+								alert("Error while creating new customer");
+							});
+					}
+					break;
+				case "specialists":
+					const specialist: SpecialistCreate = {
+						id: formData.id,
+						name: formData.name,
+						phone: formData.phone,
+						avatar_url: "",
+						is_delete: false,
+					};
+					Promise.all([
+						createNewPersonal(specialist, type),
+						createSpecialistServices(formData.services, Number(formData.id)),
+					]).then(() => {
+						setCreationStatus(false);
+						setSelectedOptions([]);
+						setFormData({
+							name: "",
+							services: [],
+							phone: "",
+							id: Date.now(),
+						});
+						setCustomerAlredy(false);
+						getSpecialists()
+							.then((res) => changeCustomers(res))
+							.catch(() => {
+								console.log("Не удалось загрузить список специалистов");
 							});
 					});
-				break;
+					break;
+			}
+		} catch (error) {
+			console.log("Произошла ошибка");
+			setCreationStatus(false);
 		}
 	};
 
@@ -151,9 +152,12 @@ function CCForm({ type }: { type: TypePeople }) {
 		});
 	};
 
-	const handleChangeSelect = (selected: readonly IServicesOptional[]) => {
+	const handleChangeSelect = (selected: readonly ISelectOptional[]) => {
 		setSelectedOptions(selected ? [...selected] : []);
-		const valueServices = selected.map((option) => option.value);
+		const valueServices = selected.map((option) => ({
+			id: Number(option.value),
+			name: option.label,
+		}));
 		setFormData((prevData) => {
 			return { ...prevData, services: valueServices };
 		});
@@ -188,7 +192,7 @@ function CCForm({ type }: { type: TypePeople }) {
 						id="age"
 						placeholder="Age"
 						onChange={handleChange}
-						value={formData.age}
+						value={formData.age || ""}
 						required
 					/>
 				</>
@@ -249,8 +253,8 @@ function CCForm({ type }: { type: TypePeople }) {
 			{customerAlredy
 				? `A ${type.slice(
 						0,
-						type.length - 1
-				  )} with this phone number already exists`
+						type.length - 1,
+					)} with this phone number already exists`
 				: null}
 		</form>
 	);

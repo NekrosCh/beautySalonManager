@@ -6,5 +6,8 @@ export interface IMaterial {
 
 export interface IMaterialOrder {
 	id: string;
-	order: IMaterial[];
+	order: {
+		material_id: string;
+		quantity: number;
+	}[];
 }

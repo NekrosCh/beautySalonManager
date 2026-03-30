@@ -14,13 +14,12 @@ type AppointmentProps = Optional<IAppointment, "canceled"> & {
 
 const AppointmentItem = memo(
 	({
-		date,
-		name,
-		service,
-		phone,
-		canceled,
-		openModal,
 		id,
+		date,
+		canceled,
+		customers,
+		services,
+		openModal,
 		getActiveAppointmens,
 	}: AppointmentProps) => {
 		const [timeLeft, changeTimeLeft] = useState<string | null>(null);
@@ -29,7 +28,7 @@ const AppointmentItem = memo(
 			changeTimeLeft(
 				`${dayjs(date).diff(undefined, "h")}:${
 					dayjs(date).diff(undefined, "m") % 60
-				}`
+				}`,
 			);
 			const intervalId = setInterval(() => {
 				if (dayjs(date).diff(undefined, "m") <= 0) {
@@ -41,7 +40,7 @@ const AppointmentItem = memo(
 					changeTimeLeft(
 						`${dayjs(date).diff(undefined, "h")}:${
 							dayjs(date).diff(undefined, "m") % 60
-						}`
+						}`,
 					);
 				}
 			}, 60000);
@@ -55,9 +54,13 @@ const AppointmentItem = memo(
 			<div className="appointment">
 				<div className="appointment__info">
 					<span className="appointment__date">Date: {formattedDate}</span>
-					<span className="appointment__name">Name: {name}</span>
-					<span className="appointment__service">Service: {service.name}</span>
-					<span className="appointment__phone">Phone: {phone}</span>
+					<span className="appointment__name">Name: {customers[0].name}</span>
+					<span className="appointment__service">
+						Service: {services[0].name}
+					</span>
+					<span className="appointment__phone">
+						Phone: {customers[0].phone}
+					</span>
 				</div>
 				{!canceled && openModal ? (
 					<>
@@ -66,9 +69,7 @@ const AppointmentItem = memo(
 							<span className="appointment__timer">{timeLeft}</span>
 						</div>
 						<button className="appointment__pp">
-							<Link to={`/customers/${phone.replace(/\D/g, "")}`}>
-								Personal page
-							</Link>
+							<Link to={`/customers/${customers[0].id}`}>Personal page</Link>
 						</button>
 						<button
 							className="appointment__cancel"
@@ -85,7 +86,7 @@ const AppointmentItem = memo(
 				) : null}
 			</div>
 		);
-	}
+	},
 );
 
 export default AppointmentItem;

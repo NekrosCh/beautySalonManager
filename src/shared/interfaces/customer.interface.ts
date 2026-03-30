@@ -1,8 +1,14 @@
+import { IServices } from "./services.interface";
+
 export interface ICustomer {
 	id: number | string;
 	name: string;
-	services: string[];
+	services: IServices[];
 	phone: string;
 	email: string;
-	age: string | number;
+	age: number | null;
+	avatar_url: string;
+	is_delete: boolean;
 }
+
+export type CustomerCreate = Omit<ICustomer, "services">;

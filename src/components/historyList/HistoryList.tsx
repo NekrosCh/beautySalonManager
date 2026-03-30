@@ -1,6 +1,6 @@
 import AppointmentItem from "../appointmentItem/AppointmentItem";
 import { AppointmentContext } from "../../context/appointmens/AppointmensContext";
-import { useContext, useEffect, useState } from "react";
+import { useContext, useEffect } from "react";
 import Spinner from "../spinner/Spinner";
 import Error from "../error/Error";
 

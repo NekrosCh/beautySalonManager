@@ -1,13 +1,6 @@
 import "./changePDmodal.scss";
-import {
-	ChangeEvent,
-	FormEvent,
-	useContext,
-	useEffect,
-	useRef,
-	useState,
-} from "react";
-import { IServicesOptional } from "../../shared/interfaces/services.interface";
+import { ChangeEvent, FormEvent, useEffect, useRef, useState } from "react";
+import { ISelectOptional } from "../../shared/interfaces/services.interface";
 import Portal from "../portal/Portal";
 import { CSSTransition } from "react-transition-group";
 import useCustomerService from "../../services/CustomerAndSpecialistService";
@@ -18,8 +11,6 @@ import { TypePeople } from "../customersList/CustomersList";
 import Select from "react-select";
 import useCustomersStore from "../../context/customerAndSpecialistsStore/customersAndSpecialistsStore";
 import { isCustomer } from "../customerItem/CustomerItem";
-import useAppointmentService from "../../services/AppointmentService";
-import { AppointmentContext } from "../../context/appointmens/AppointmensContext";
 
 interface IChangePDModal {
 	personalId: string | undefined;
@@ -27,6 +18,8 @@ interface IChangePDModal {
 	isOpen: boolean;
 	handleClose: (value: boolean) => void;
 }
+
+type changeFormData = Omit<FormData, "id">;
 
 function ChangePersonalDataModal({
 	type,
@@ -37,26 +30,21 @@ function ChangePersonalDataModal({
 	const { customer, changeCustomer } = useCustomersStore();
 	const { getCustomer, getSpecialist, changePersonal } = useCustomerService();
 	const { getServicesOptinal } = useServicesService();
-	const { getPersonalAppointments } = useContext(AppointmentContext);
-	const { changeDataPersonalInAppointment } = useAppointmentService();
 	const [changeStatus, setChangeStatus] = useState<boolean | null>(null);
 	const changeStatusRef = useRef<boolean | null>(null);
 	const [btnDisabled, setBtnDisabled] = useState<boolean>(false);
 
-	const [selectOptions, setSelectOptions] = useState<IServicesOptional[]>([]);
+	const [selectOptions, setSelectOptions] = useState<ISelectOptional[]>([]);
 
-	const [selectedOptions, setSelectedOptions] = useState<IServicesOptional[]>(
-		[]
-	);
+	const [selectedOptions, setSelectedOptions] = useState<ISelectOptional[]>([]);
 
 	const nodeRef = useRef<HTMLDivElement>(null);
-	const [formData, setFormData] = useState<FormData>({
+	const [formData, setFormData] = useState<changeFormData>({
 		name: customer?.name || "",
 		services: customer?.services || [],
 		phone: customer?.phone || "",
-		id: customer?.phone || "",
 		email: "",
-		age: "",
+		age: null,
 	});
 
 	useEffect(() => {
@@ -65,7 +53,10 @@ function ChangePersonalDataModal({
 				setSelectOptions(res);
 				if (customer?.services.length) {
 					setSelectedOptions(
-						customer?.services.map((item) => ({ value: item, label: item }))
+						customer?.services.map((item) => ({
+							value: item.id,
+							label: item.name,
+						})),
 					);
 				}
 			})
@@ -86,27 +77,19 @@ function ChangePersonalDataModal({
 	const handleSubmit = (e: FormEvent<HTMLFormElement>, type: TypePeople) => {
 		e.preventDefault();
 		setBtnDisabled(true);
-		const oldId = personalId;
-		const editData = { ...formData, id: +formData.phone.replace(/\D/g, "") };
 		switch (type) {
 			case "customers":
-				changePersonal(oldId, editData, "customers")
+				const editCustomer = {
+					email: formData.email || "",
+					age: formData.age || "",
+					name: formData.name,
+					phone: formData.phone,
+				};
+				changePersonal(personalId, editCustomer, "customers")
 					.then(() => {
 						console.log(`Customer ${formData.name} change`);
-						changeDataPersonalInAppointment(oldId, editData, "customers")
-							.then(() => {
-								console.log(`Customer ${formData.name} change in appointment`);
-								setChangeStatus(true);
-								setBtnDisabled(false);
-								getPersonalAppointments(editData.id.toString(), "customers");
-							})
-							.catch(() => {
-								console.log(
-									`Customer ${formData.name} no change in appointment`
-								);
-								setBtnDisabled(false);
-								setChangeStatus(false);
-							});
+						setChangeStatus(true);
+						setBtnDisabled(false);
 					})
 					.catch(() => {
 						console.log(`Customer ${formData.name} no change`);
@@ -115,31 +98,20 @@ function ChangePersonalDataModal({
 					});
 				break;
 			case "specialists":
-				const data = {
-					id: editData.id,
-					name: editData.name,
-					services: editData.services,
-					phone: editData.phone,
+				const editSpecialists = {
+					name: formData.name,
+					phone: formData.phone,
 				};
-				changePersonal(oldId, data, "specialists")
+				changePersonal(
+					personalId,
+					editSpecialists,
+					"specialists",
+					formData.services,
+				)
 					.then(() => {
 						console.log(`Specialist ${formData.name} change`);
-						changeDataPersonalInAppointment(oldId, data, "specialists")
-							.then(() => {
-								console.log(
-									`Specialist ${formData.name} change in appointment`
-								);
-								setChangeStatus(true);
-								setBtnDisabled(false);
-								getPersonalAppointments(data.id.toString(), "specialists");
-							})
-							.catch(() => {
-								console.log(
-									`Specialist ${formData.name} no change in appointment`
-								);
-								setChangeStatus(false);
-								setBtnDisabled(false);
-							});
+						setChangeStatus(true);
+						setBtnDisabled(false);
 					})
 					.catch(() => {
 						setBtnDisabled(false);
@@ -195,9 +167,12 @@ function ChangePersonalDataModal({
 		});
 	};
 
-	const handleChangeSelect = (selected: readonly IServicesOptional[]) => {
+	const handleChangeSelect = (selected: readonly ISelectOptional[]) => {
 		setSelectedOptions(selected ? [...selected] : []);
-		const valueServices = selected.map((option) => option.value);
+		const valueServices = selected.map((option) => ({
+			id: Number(option.value),
+			name: option.label,
+		}));
 		setFormData((prevData) => {
 			return { ...prevData, services: valueServices };
 		});
@@ -242,7 +217,7 @@ function ChangePersonalDataModal({
 										id="age"
 										placeholder="Age"
 										onChange={handleChange}
-										value={formData.age}
+										value={formData.age || ""}
 										required
 									/>
 								</>
@@ -304,8 +279,8 @@ function ChangePersonalDataModal({
 							{changeStatus === null
 								? ""
 								: changeStatus
-								? "Success"
-								: "Error, please try again"}
+									? "Success"
+									: "Error, please try again"}
 						</div>
 						<button
 							className="modalCPD__close"

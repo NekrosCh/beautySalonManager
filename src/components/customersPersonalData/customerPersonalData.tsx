@@ -1,5 +1,4 @@
 import "./customersPersonalData.scss";
-import avatarImg from "../../images/avatar.png";
 import useCustomersStore from "../../context/customerAndSpecialistsStore/customersAndSpecialistsStore";
 import { useEffect, useState } from "react";
 import useCustomerService from "../../services/CustomerAndSpecialistService";
@@ -10,6 +9,7 @@ import ChangePersonalDataModal from "../changePersonalDataModal/ChangePersonalDa
 import PersonalAvatar from "../personalAvatar/PersonalAvatar";
 import { TypePeople } from "../customersList/CustomersList";
 import useAppointmentService from "../../services/AppointmentService";
+import { loadingStatusOptions } from "../../hooks/http.hook";
 
 interface ICPDataProps {
 	customersId: string | undefined;
@@ -17,13 +17,16 @@ interface ICPDataProps {
 }
 
 function CPData({ customersId, type }: ICPDataProps) {
-	const { loadingStatus, getCustomer, getSpecialist } = useCustomerService();
+	const { getCustomer, getSpecialist } = useCustomerService();
 	const { getMostPopularSpecialist } = useAppointmentService();
 	const { customer, changeCustomer } = useCustomersStore();
 	const [favSpecialist, setFavSpecialist] = useState<string>("");
 	const [isOpen, setIsOpen] = useState<boolean>(false);
+	const [loadingStatus, setLoadingStatus] =
+		useState<loadingStatusOptions>("idle");
 
 	const loadCustomer = (customersId: string | undefined) => {
+		setLoadingStatus("loading");
 		switch (type) {
 			case "customers":
 				getCustomer(customersId)
@@ -32,20 +35,29 @@ function CPData({ customersId, type }: ICPDataProps) {
 						getMostPopularSpecialist(res.id)
 							.then((mostSpec) => {
 								setFavSpecialist(mostSpec);
+								setLoadingStatus("idle");
 							})
 							.catch(() => {
 								console.log("Не удалось загрузить Fav Specialist");
+								setFavSpecialist("Ниндзя");
+								setLoadingStatus("idle");
+								// setLoadingStatus("error");
 							});
 					})
 					.catch(() => {
 						console.log("Erorr");
+						setLoadingStatus("error");
 					});
 				break;
 			case "specialists":
 				getSpecialist(customersId)
-					.then((res) => changeCustomer(res))
+					.then((res) => {
+						changeCustomer(res);
+						setLoadingStatus("idle");
+					})
 					.catch(() => {
 						console.log("Erorr");
+						setLoadingStatus("error");
 					});
 				break;
 		}
@@ -75,15 +87,14 @@ function CPData({ customersId, type }: ICPDataProps) {
 
 	return (
 		<div className="CPData">
-			{/* <div className="CPAvatar">
-				<img src={avatarImg} alt="avatar" />
-			</div> */}
-			<PersonalAvatar personalId={customersId} />
+			<PersonalAvatar
+				personalId={customersId}
+				baseAvatarUrl={customer?.avatar_url}
+				type={type}
+			/>
 			<ul>
 				<li className="CPData__info">Name: {customer?.name ?? "Ninja"}</li>
-				<li className="CPData__info">
-					Phone: {customer?.phone ?? "+1 948 945 344"}
-				</li>
+				<li className="CPData__info">Phone: {customer?.phone ?? "Secret"}</li>
 				{isCustomer(customer) ? (
 					<>
 						<li className="CPData__info">
@@ -95,13 +106,16 @@ function CPData({ customersId, type }: ICPDataProps) {
 					</>
 				) : null}
 				<li className="CPData__info">
-					Services: {customer?.services.join(", ") ?? "unknown"}
+					Services:{" "}
+					{customer?.services.map((item) => item.name).join(", ") ?? "unknown"}
 				</li>
 				{type === "customers" ? (
 					<li className="CPData__info">Fav specialist: {favSpecialist}</li>
 				) : null}
 			</ul>
-			<button onClick={() => setIsOpen(true)}>Change Data</button>
+			<button className="btn_change" onClick={() => setIsOpen(true)}>
+				Change Data
+			</button>
 
 			<ChangePersonalDataModal
 				type={type}

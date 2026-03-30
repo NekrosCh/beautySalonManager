@@ -19,7 +19,7 @@ function CustomersPersonalPage() {
 				</div>
 				<div className="cPersonalRecords">
 					<h3 className="cPersonalRecords__title">Records</h3>
-					<CustomersRecordsList customersId={userId} type={personal} />
+					<CustomersRecordsList customersId={userId} type={person} />
 				</div>
 			</div>
 		</section>

@@ -1,3 +1,5 @@
+@import "../../style/variables.scss";
+
 .CPData {
 	width: 207px;
 	min-height: 355px;
@@ -10,6 +12,27 @@
 		flex-wrap: nowrap;
 		flex-direction: column;
 		gap: 15px;
+	}
+	.btn_change {
+		width: 130px;
+		height: 35px;
+		display: block;
+		margin-top: 20px;
+		border: 1px solid rgba(0, 0, 0, 0.4);
+		border-radius: 5px;
+		cursor: pointer;
+		background-color: #fff;
+		font-weight: 600;
+		font-size: 14px;
+		line-height: 20px;
+		color: rgba(0, 0, 0, 0.7);
+		transition: 0.3s all;
+		&:hover {
+			background-color: $inputs;
+		}
+		&:disabled {
+			background-color: $disabled;
+		}
 	}
 }
 

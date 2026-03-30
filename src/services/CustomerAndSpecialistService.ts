@@ -1,102 +1,240 @@
-import { useNavigate } from "react-router-dom";
 import { TypePeople } from "../components/customersList/CustomersList";
-import { useHttp } from "../hooks/http.hook";
-import { ICustomer } from "../shared/interfaces/customer.interface";
-import { IServicesOptional } from "../shared/interfaces/services.interface";
-import { ISpecialist } from "../shared/interfaces/specialist.interface";
+import {
+	CustomerCreate,
+	ICustomer,
+} from "../shared/interfaces/customer.interface";
+import {
+	IServices,
+	ISelectOptional,
+} from "../shared/interfaces/services.interface";
+import {
+	ISpecialist,
+	SpecialistCreate,
+} from "../shared/interfaces/specialist.interface";
+import { supabase } from "../libs/supabase/client";
+import { normalaizeData } from "../utils/normalizeData";
 
 const useCustomerService = () => {
-	const { request, loadingStatus } = useHttp();
-	const navigate = useNavigate();
-
-	const _apiCustomer = "http://localhost:3001/customers";
-	const _apiSpecialist = "http://localhost:3001/specialists";
-	const _api = "http://localhost:3001";
-
 	const getCustomer = async (
-		id: string | undefined | number
+		id: string | undefined | number,
 	): Promise<ICustomer> => {
-		return await request({ url: `${_apiCustomer}/${id}` });
-	};
-
-	const editCustomerServices = async (
-		newService: string,
-		idCustomer: string | number
-	): Promise<any> => {
-		let baseServices = (await getCustomer(idCustomer)).services;
-		console.log(`new service: ${newService}`);
-		if (baseServices.includes(newService)) {
-			console.log("Такой сервис уже есть");
-		} else {
-			baseServices.push(newService);
+		const { data, error } = await supabase
+			.from("customers")
+			.select("*, appointments(services(*))")
+			.eq("id", id)
+			.single();
+		if (error) {
+			console.log("Ошибка загрузки");
+			throw new Error("Ошибка загрузки");
 		}
-		console.log(`base service: ${baseServices}`);
-		return await request({
-			url: `${_apiCustomer}/${idCustomer}`,
-			method: "PATCH",
-			body: JSON.stringify({ services: baseServices }),
-		});
+		if (!data) {
+			console.log("Пользователь не найден");
+		}
+		return {
+			id: data.id,
+			name: data.name,
+			services: data.appointments.map((item: { services: IServices }) => ({
+				id: item.services.id,
+				name: item.services.name,
+			})),
+			phone: data.phone,
+			email: data.email,
+			age: data.age,
+			avatar_url: data.avatar_url,
+			is_delete: data.is_delete,
+		};
+	};
+	const getPersonalByPhone = async (
+		phone: string,
+		type: string | undefined,
+	): Promise<ICustomer[]> => {
+		const { data, error } = await supabase
+			.from(`${type}`)
+			.select("*")
+			.eq("phone", phone);
+		if (error) {
+			console.log("Ошибка загрузки");
+			console.log(error);
+			throw new Error("Ошибка загрузки");
+		}
+
+		return data;
 	};
 
 	const getCustomers = async (): Promise<ICustomer[]> => {
-		return await request({ url: _apiCustomer });
+		const { data, error } = await supabase
+			.from("customers")
+			.select("*, appointments(services(*))")
+			.order("name", { ascending: true });
+
+		if (error) {
+			console.log("Ошибка загрузки");
+			throw new Error("Ошибка загрузки");
+		}
+
+		if (data) {
+			const customers: ICustomer[] = data.map((item) => {
+				return {
+					id: item.id,
+					name: item.name,
+					services: item.appointments.map((item: { services: IServices }) => ({
+						id: item.services.id,
+						name: item.services.name,
+					})),
+					phone: item.phone,
+					email: item.email,
+					age: item.age,
+					avatar_url: item.avatar_url,
+					is_delete: item.is_delete,
+				};
+			});
+			return customers;
+		}
+		return [];
 	};
 
-	const createNewCustomer = async (body: ICustomer) => {
-		return request({
-			url: _apiCustomer,
-			method: "POST",
-			body: JSON.stringify(body),
-		});
-	};
-
-	const deleteCustomer = async (
-		id: string | number | undefined,
-		type: string | undefined
-	) => {
-		return await request({ url: `${_api}/${type}/${id}`, method: "DELETE" });
+	const createNewPersonal = async (
+		body: CustomerCreate | SpecialistCreate,
+		type: string | undefined,
+	): Promise<ICustomer | ISpecialist> => {
+		const { data, error } = (await supabase
+			.from(`${type}`)
+			.insert([body])
+			.select()
+			.single()) as { data: ICustomer | ISpecialist; error: any };
+		if (error) {
+			console.log(error);
+			console.log("Произошла ошибка загрузки данных");
+			throw error;
+		}
+		return data;
 	};
 
 	const getSpecialist = async (
-		id: string | undefined | number
+		id: string | undefined | number,
 	): Promise<ISpecialist> => {
-		return await request({ url: `${_apiSpecialist}/${id}` });
+		const { data, error } = await supabase
+			.from("specialists")
+			.select("*, specialist_services(services(*))")
+			.eq("id", id)
+			.single();
+		if (error) {
+			console.log("Ошибка при загрузке специалистов");
+			throw error;
+		}
+		console.log(data);
+		return {
+			id: data.id,
+			name: data.name,
+			services: data.specialist_services.map(
+				(item: { services: IServices }) => ({
+					id: item.services.id,
+					name: item.services.name,
+				}),
+			),
+			phone: data.phone,
+			avatar_url: data.avatar_url,
+			is_delete: data.is_delete,
+		};
 	};
 
 	const getSpecialists = async (): Promise<ISpecialist[]> => {
-		return await request({ url: _apiSpecialist });
+		const { data, error } = await supabase
+			.from("specialists")
+			.select("*, specialist_services(services(*))")
+			.order("name", { ascending: true });
+		if (error) {
+			console.log("Ошибка при загрузке специалистов");
+			throw new Error("Ошибка загрузки");
+		}
+		console.log(data);
+		if (data) {
+			const specialists: ISpecialist[] = data.map((item) => {
+				return {
+					id: item.id,
+					name: item.name,
+					services: item.specialist_services.map(
+						(item: { services: IServices }) => ({
+							id: item.services.id,
+							name: item.services.name,
+						}),
+					),
+					phone: item.phone,
+					avatar_url: item.avatar_url,
+					is_delete: item.is_delete,
+				};
+			});
+			return specialists;
+		}
+		return [];
 	};
 
 	const getSpecialistOptions = async (
-		filtred: string | undefined
-	): Promise<IServicesOptional[]> => {
-		const base = await getSpecialists();
-		if (filtred) {
-			const optional: IServicesOptional[] = base
-				.filter((item) => item.services.includes(filtred))
-				.map((item) => {
-					return { value: item.id.toString(), label: item.name };
-				});
-			return optional;
-		} else {
-			const optional: IServicesOptional[] = base.map((item) => {
-				return { value: item.id.toString(), label: item.name };
-			});
-			return optional;
+		serviceId: number | undefined,
+	): Promise<ISelectOptional[]> => {
+		if (!serviceId) {
+			return [];
 		}
-	};
-
-	const deleteSpecialist = async (id: string | number | undefined) => {
-		return await request({ url: `${_apiSpecialist}/${id}`, method: "DELETE" });
-	};
-
-	const createNewSpecialist = async (body: ISpecialist) => {
-		return request({
-			url: _apiSpecialist,
-			method: "POST",
-			body: JSON.stringify(body),
+		const { data, error } = await supabase
+			.from("specialist_services")
+			.select("specialists(*)")
+			.eq("service_id", serviceId);
+		if (error) {
+			throw error;
+		}
+		console.log(`Options specilaist`);
+		console.log(data);
+		const optional: ISelectOptional[] = data.map((item) => {
+			return {
+				value: normalaizeData(item.specialists)[0].id,
+				label: normalaizeData(item.specialists)[0].name,
+			};
 		});
+
+		console.log(`Options specilaist: ${optional}`);
+		return optional;
 	};
+
+	const updatePersonal = async (
+		id: string | number | undefined,
+		type: string | undefined,
+		updates: Partial<ICustomer | ISpecialist>,
+	) => {
+		const { data, error } = await supabase
+			.from(`${type}`)
+			.update(updates)
+			.eq("id", id)
+			.select()
+			.single();
+
+		if (error) {
+			throw error;
+		}
+
+		return data;
+	};
+
+	const deletePersonal = async (
+		id: string | number | undefined,
+		type: string | undefined,
+	) => {
+		return await updatePersonal(id, type, { is_delete: true });
+	};
+
+	const recoveryPersonal = async (
+		id: string | number | undefined,
+		type: string | undefined,
+	) => {
+		return await updatePersonal(id, type, { is_delete: false });
+	};
+
+	// const createNewSpecialist = async (body: ISpecialist) => {
+	// 	return request({
+	// 		url: _apiSpecialist,
+	// 		method: "POST",
+	// 		body: JSON.stringify(body),
+	// 	});
+	// };
 
 	// const changePersonal = async (
 	// 	personalId: string | undefined,
@@ -112,49 +250,114 @@ const useCustomerService = () => {
 	// 	});
 	// };
 
+	// const changePersonal = async (
+	// 	personalId: string | undefined,
+	// 	body: ICustomer | ISpecialist,
+	// 	type: TypePeople,
+	// ) => {
+	// 	if (personalId === body.id) {
+	// 		return request({
+	// 			url: `${
+	// 				type === "customers" ? _apiCustomer : _apiSpecialist
+	// 			}/${personalId}`,
+	// 			method: "PATCH",
+	// 			body: JSON.stringify(body),
+	// 		});
+	// 	} else {
+	// 		navigate(`/${type}/${body.id}`, { replace: true });
+	// 		await request({
+	// 			url: `${
+	// 				type === "customers" ? _apiCustomer : _apiSpecialist
+	// 			}/${personalId}`,
+	// 			method: "DELETE",
+	// 		});
+
+	// 		return request({
+	// 			url: `${type === "customers" ? _apiCustomer : _apiSpecialist}`,
+	// 			method: "POST",
+	// 			body: JSON.stringify(body),
+	// 		});
+	// 	}
+	// };
+
+	const createSpecialistServices = async (
+		services: IServices[],
+		specialist_id: number,
+	) => {
+		const specialist_services = services.map((service) => ({
+			specialist_id: specialist_id,
+			service_id: service.id,
+		}));
+		const { data, error } = await supabase
+			.from("specialist_services")
+			.insert(specialist_services)
+			.select();
+		if (error) {
+			throw error;
+		}
+		return data;
+	};
+	const changeSpecialistsServices = async (
+		specialistId: number,
+		servicesId: number[],
+	) => {
+		const { error } = await supabase
+			.from("specialist_services")
+			.delete()
+			.eq("specialist_id", specialistId);
+		if (error) {
+			throw error;
+		}
+
+		if (servicesId.length > 0) {
+			const addDate = servicesId.map((item) => {
+				return { specialist_id: specialistId, service_id: item };
+			});
+			const { error } = await supabase
+				.from("specialist_services")
+				.insert(addDate)
+				.select();
+			if (error) {
+				throw error;
+			}
+			return `Добавлены: ${servicesId}`;
+		}
+
+		return `Сервисы ${specialistId} измеенены`;
+	};
+
 	const changePersonal = async (
 		personalId: string | undefined,
-		body: ICustomer | ISpecialist,
-		type: TypePeople
+		body: Partial<ICustomer | ISpecialist>,
+		type: TypePeople,
+		services?: IServices[],
 	) => {
-		if (personalId === body.id) {
-			return request({
-				url: `${
-					type === "customers" ? _apiCustomer : _apiSpecialist
-				}/${personalId}`,
-				method: "PATCH",
-				body: JSON.stringify(body),
-			});
-		} else {
-			navigate(`/${type}/${body.id}`, { replace: true });
-			await request({
-				url: `${
-					type === "customers" ? _apiCustomer : _apiSpecialist
-				}/${personalId}`,
-				method: "DELETE",
-			});
-
-			return request({
-				url: `${type === "customers" ? _apiCustomer : _apiSpecialist}`,
-				method: "POST",
-				body: JSON.stringify(body),
-			});
+		try {
+			await updatePersonal(personalId, type, body);
+			if (type === "specialists" && services) {
+				await changeSpecialistsServices(
+					Number(personalId),
+					services?.map((item) => item.id),
+				);
+			}
+		} catch (error) {
+			console.log(error);
 		}
 	};
 
 	return {
-		loadingStatus,
 		getCustomer,
-		createNewCustomer,
 		getCustomers,
-		deleteCustomer,
 		getSpecialist,
 		getSpecialists,
-		createNewSpecialist,
-		deleteSpecialist,
+		createNewPersonal,
+		deletePersonal,
 		getSpecialistOptions,
 		changePersonal,
-		editCustomerServices,
+		getPersonalByPhone,
+		recoveryPersonal,
+		createSpecialistServices,
+		updatePersonal,
 	};
 };
 

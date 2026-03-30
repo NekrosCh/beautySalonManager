@@ -17,6 +17,8 @@ function CancelModal({ handleClose, selectedId, isOpen }: IModalProps) {
 	// const nodeRef = useRef<number | null>(null); // мутабельный элемент
 	const [btnDisabled, setBtnDisabled] = useState<boolean>(false);
 	const [cancelStatus, setCancelStatus] = useState<boolean | null>(null);
+	const { patchCanceledAppointmens } = useAppointmentService();
+	const { getActiveAppointmens } = useContext(AppointmentContext);
 
 	const closeModal = () => {
 		handleClose(false);
@@ -31,12 +33,9 @@ function CancelModal({ handleClose, selectedId, isOpen }: IModalProps) {
 		}
 	};
 
-	const { patchCanceledAppointmens } = useAppointmentService();
-	const { getActiveAppointmens } = useContext(AppointmentContext);
-
 	const cancelAppointmens = (id: number | string) => {
 		setBtnDisabled(true);
-		patchCanceledAppointmens(id)
+		patchCanceledAppointmens(Number(id))
 			.then(() => {
 				setCancelStatus(true);
 				console.log(`в момент запроса cancelStatus: ${cancelStatus}`);
@@ -89,8 +88,8 @@ function CancelModal({ handleClose, selectedId, isOpen }: IModalProps) {
 							{cancelStatus === null
 								? ""
 								: cancelStatus
-								? "Success"
-								: "Error, please try again"}
+									? "Success"
+									: "Error, please try again"}
 						</div>
 					</div>
 				</div>

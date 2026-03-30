@@ -14,7 +14,7 @@ type CustomerProps<T> = {
 // name, phone, email, age, openModal, id
 
 export function isCustomer(
-	person: ICustomer | ISpecialist | null
+	person: ICustomer | ISpecialist | null,
 ): person is ICustomer {
 	if (person) {
 		return "email" in person;
@@ -30,7 +30,8 @@ const CustomerItem = memo((props: CustomerProps<ICustomer | ISpecialist>) => {
 				{!isCustomer(props.item) ? (
 					<>
 						<span className="customer__services">
-							Services: {props.item.services.join(", ")}
+							Services:{" "}
+							{props.item.services.map((service) => service.name).join(", ")}
 						</span>
 					</>
 				) : null}

@@ -8,7 +8,7 @@ interface IManagerSignInProps {
 }
 
 const ManagerSignIn = ({ signInTrue }: IManagerSignInProps) => {
-	const { getUser, loadingStatus } = useUsersService();
+	const { getUser } = useUsersService();
 
 	const [managersData, setManagersData] = useState<IManagersData>({
 		login: "",
@@ -18,6 +18,7 @@ const ManagerSignIn = ({ signInTrue }: IManagerSignInProps) => {
 	const [loginStatus, setLoginStatus] = useState<"success" | "error" | null>(
 		null
 	);
+	const [btnStatus, setBtnStatus] = useState<boolean>(false);
 
 	const inputChange = (e: ChangeEvent<HTMLInputElement>) => {
 		const { name, value } = e.target;
@@ -26,21 +27,29 @@ const ManagerSignIn = ({ signInTrue }: IManagerSignInProps) => {
 
 	const managerAuthorization = (e: FormEvent<HTMLFormElement>) => {
 		e.preventDefault();
+		setBtnStatus(true);
 		getUser(managersData.login)
 			.then((res) => {
 				if (
+					res &&
 					res.login === managersData.login &&
 					res.password === managersData.password
 				) {
 					sessionStorage.setItem("adminSignIn", "true");
 					setLoginStatus("success");
-					setTimeout(() => signInTrue(), 1000);
+					setTimeout(() => {
+						signInTrue();
+						setBtnStatus(false);
+					}, 1000);
 				} else {
 					setLoginStatus("error");
+					setBtnStatus(false);
 				}
 			})
 			.catch(() => {
 				console.log("Ошибка связи");
+				setLoginStatus("error");
+				setBtnStatus(false);
 			});
 	};
 
@@ -73,7 +82,7 @@ const ManagerSignIn = ({ signInTrue }: IManagerSignInProps) => {
 						placeholder="Password"
 						required
 					/>
-					<button>Sign in</button>
+					<button disabled={btnStatus}>Sign in</button>
 					<div className="singIn__status">
 						{loginStatus === null
 							? ""

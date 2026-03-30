@@ -8,6 +8,7 @@ function MaterialsPage() {
 			<div className="materials__controls">
 				<MaterialsForm type="order" />
 				<MaterialsForm type="add" />
+				<MaterialsForm type="delete" />
 			</div>
 			<div className="materials__list">
 				<MaterialsList />

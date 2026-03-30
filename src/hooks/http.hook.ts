@@ -43,7 +43,7 @@ export const useHttp = () => {
 				throw e;
 			}
 		},
-		[]
+		[],
 	);
 
 	return { loadingStatus, request };

@@ -7,6 +7,7 @@ import useCustomerService from "../../services/CustomerAndSpecialistService";
 import { ICustomer } from "../../shared/interfaces/customer.interface";
 import { ISpecialist } from "../../shared/interfaces/specialist.interface";
 import CancelModalCS from "../modalCust/CancelModalCS";
+import { loadingStatusOptions } from "../../hooks/http.hook";
 
 export type TypePeople = "customers" | "specialists";
 interface ICustomersListProps {
@@ -14,28 +15,38 @@ interface ICustomersListProps {
 }
 
 function CustomersList({ type }: ICustomersListProps) {
-	const { getCustomers, loadingStatus, getSpecialists } = useCustomerService();
+	const { getCustomers, getSpecialists } = useCustomerService();
+	const [loadingStatus, setLoadingStatus] =
+		useState<loadingStatusOptions>("idle");
 
 	const customers = useCustomersStore((state) => state.customers);
 	const changeCustomers = useCustomersStore((state) => state.changeCustomers);
 
 	const [isOpen, setIsOpen] = useState(false);
 	const [selectedId, selectId] = useState<number | string>(0);
-
 	const loadCustomers = (): void => {
+		setLoadingStatus("loading");
 		switch (type) {
 			case "customers":
 				getCustomers()
-					.then((res) => changeCustomers(res))
+					.then((res) => {
+						changeCustomers(res);
+						setLoadingStatus("idle");
+					})
 					.catch(() => {
 						console.log("Не удалось загрузить список клиентов");
+						setLoadingStatus("error");
 					});
 				break;
 			case "specialists":
 				getSpecialists()
-					.then((res) => changeCustomers(res))
+					.then((res) => {
+						changeCustomers(res);
+						setLoadingStatus("idle");
+					})
 					.catch(() => {
 						console.log("Не удалось загрузить список специалистов");
+						setLoadingStatus("error");
 					});
 				break;
 		}
@@ -51,7 +62,7 @@ function CustomersList({ type }: ICustomersListProps) {
 	}, []);
 
 	const renderCustomers = (
-		data: ICustomer[] | ISpecialist[]
+		data: ICustomer[] | ISpecialist[],
 	): React.ReactNode[] => {
 		console.log("Перерисованы компоненты");
 		return data.map((item): React.ReactNode => {

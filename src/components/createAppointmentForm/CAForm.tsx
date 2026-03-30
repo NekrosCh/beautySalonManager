@@ -1,50 +1,46 @@
 import "./caform.scss";
 import useAppointmentService from "../../services/AppointmentService";
 import { ChangeEvent, FormEvent, useState, useContext, useEffect } from "react";
-import { IAppointment } from "../../shared/interfaces/appointment.interface";
+import {
+	IAppointmentCreate,
+	IFormDataAppointment,
+} from "../../shared/interfaces/appointment.interface";
 import { AppointmentContext } from "../../context/appointmens/AppointmensContext";
 import useCustomerService from "../../services/CustomerAndSpecialistService";
-import { ICustomer } from "../../shared/interfaces/customer.interface";
 import Select from "react-select";
 import { useServicesService } from "../../services/ServicesService";
-import { IServicesOptional } from "../../shared/interfaces/services.interface";
+import { ISelectOptional } from "../../shared/interfaces/services.interface";
 import { customSelectStyle } from "../../utils/selectStyle";
+import { CustomerCreate } from "../../shared/interfaces/customer.interface";
 
 function CAForm() {
-	const { createNewAppointmen, addOldCustomerServices } =
-		useAppointmentService();
+	const { createNewAppointmen } = useAppointmentService();
 	const { getServicesOptinal } = useServicesService();
 	const { getSpecialistOptions } = useCustomerService();
 	const { getActiveAppointmens } = useContext(AppointmentContext);
-	const { getCustomer, createNewCustomer, editCustomerServices } =
+	const { createNewPersonal, getPersonalByPhone, recoveryPersonal } =
 		useCustomerService();
-	const [formData, setFormData] = useState<IAppointment>({
+	const [formData, setFormData] = useState<IFormDataAppointment>({
+		id: Date.now(),
 		name: "",
-		service: {
-			name: "",
-			specialist: {
-				name: "",
-				id: "",
-			},
-		},
+		service_id: 0,
 		phone: "",
 		date: "",
-		canceled: false,
-		id: Date.now(),
+		specialist_id: 0,
 	});
 
 	const [creationStatus, setCreationStatus] = useState<boolean>(false);
 	const [selectOptionsServices, setSelectOptionsService] = useState<
-		IServicesOptional[]
+		ISelectOptional[]
 	>([]);
 	const [selectedOptionsServices, setSelectedOptionsServices] =
-		useState<IServicesOptional | null>(null);
+		useState<ISelectOptional | null>(null);
 
 	const [selectOptionsSpecialists, setSelectOptionsSpecialists] = useState<
-		IServicesOptional[]
+		ISelectOptional[]
 	>([]);
 	const [selectedOptionsSpecialist, setSelectedOptionsSpecialists] =
-		useState<IServicesOptional | null>(null);
+		useState<ISelectOptional | null>(null);
 
 	useEffect(() => {
 		getServicesOptinal()
@@ -53,81 +49,80 @@ function CAForm() {
 	}, []);
 
 	useEffect(() => {
-		getSpecialistOptions(selectedOptionsServices?.value)
+		// console.log(`Options id service: ${selectedOptionsServices?.value}`);
+		// console.log(selectedOptionsServices?.value);
+		getSpecialistOptions(Number(selectedOptionsServices?.value))
 			.then((res) => setSelectOptionsSpecialists(res))
-			.catch(() => console.log("Произошла ошибка загрузки Options"));
+			.catch(() =>
+				console.log("Произошла ошибка загрузки Options Specialists"),
+			);
 	}, [selectedOptionsServices]);
 
-	const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+	const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
 		e.preventDefault();
 		setCreationStatus(true);
-		const customer: ICustomer = {
-			id: +formData.phone.replace(/\D/g, ""),
+		const customer: CustomerCreate = {
+			id: Date.now(),
 			name: formData.name,
-			services: [formData.service.name],
 			phone: formData.phone,
 			email: "",
-			age: "",
+			age: null,
+			avatar_url: "",
+			is_delete: false,
 		};
-		getCustomer(formData.phone.replace(/\D/g, ""))
-			.then(() => {
-				console.log("Пользователь с таким телефоном уже существует");
-			})
-			.catch(() => {
-				addOldCustomerServices(customer.id)
-					.then((res) => {
-						if (res) {
-							const allService = new Set([...customer.services, ...res]);
-							customer.services = Array.from(allService);
-						}
-						createNewCustomer(customer)
-							.then(() => {
-								console.log("Новый клиент создан");
-							})
-							.catch(() => {
-								console.log("Нового клиента создать не удалось");
-							});
-					})
-					.catch(() => {
-						console.log(`Не удалось получить старые данные`);
-					});
-			});
+		const newAppointment: IAppointmentCreate = {
+			canceled: false,
+			customer_id: 0,
+			date: formData.date,
+			id: formData.id,
+			notes: "",
+			service_id: formData.service_id,
+			specialist_id: formData.specialist_id,
+		};
+		try {
+			try {
+				const existingCustomer = await getPersonalByPhone(
+					formData.phone,
+					"customers",
+				);
 
-		createNewAppointmen(formData)
-			.then(() => {
-				editCustomerServices(formData.service.name, customer.id)
-					.then(() => {
-						console.log(`Изменения сервиса выполнены`);
-					})
-					.catch(() => {
-						console.log(`Изменения сервиса не удалось`);
-					});
-				setCreationStatus(false);
-				setSelectedOptionsServices(null);
-				setSelectedOptionsSpecialists(null);
-				setFormData({
-					name: "",
-					service: {
-						name: "",
-						specialist: {
-							name: "",
-							id: "",
-						},
-					},
-					phone: "",
-					date: "",
-					canceled: false,
-					id: Date.now(),
-				});
-				getActiveAppointmens();
-			})
-			.catch(() => {
-				alert("Error while creating new appointment");
+				if (existingCustomer[0].is_delete) {
+					newAppointment.customer_id = Number(existingCustomer[0].id);
+					recoveryPersonal(existingCustomer[0].id, "customers");
+					console.log("Пользователь с таким телефоном восстановлен");
+				}
+				newAppointment.customer_id = Number(existingCustomer[0].id);
+				console.log("Пользователь с таким телефоном уже существует");
+			} catch (error) {
+				try {
+					const newCustomer = await createNewPersonal(customer, "customers");
+					newAppointment.customer_id = Number(newCustomer.id);
+					console.log(`Новый ${newCustomer} создан`);
+				} catch (error) {
+					console.log("Нового клиента создать не удалось");
+				}
+			}
+
+			await createNewAppointmen(newAppointment);
+			setCreationStatus(false);
+			setSelectedOptionsServices(null);
+			setSelectedOptionsSpecialists(null);
+			setFormData({
+				id: Date.now(),
+				name: "",
+				service_id: 0,
+				phone: "",
+				date: "",
+				specialist_id: 0,
 			});
+			getActiveAppointmens();
+		} catch (error) {
+			alert("Error while creating new appointment");
+		}
 	};
 
 	const handleChange = (
-		e: ChangeEvent<HTMLInputElement> | ChangeEvent<HTMLSelectElement>
+		e: ChangeEvent<HTMLInputElement> | ChangeEvent<HTMLSelectElement>,
 	) => {
 		const { name, value } = e.target;
 		setFormData((prevData) => {
@@ -135,24 +130,18 @@ function CAForm() {
 		});
 	};
 	const handleChangeSelect = (
-		selected: IServicesOptional | null,
-		selectName: string
+		selected: ISelectOptional | null,
+		selectName: string,
 	) => {
 		switch (selectName) {
 			case "services":
 				setSelectedOptionsServices(selected);
 				setSelectedOptionsSpecialists(null);
-				const valueServices = selected?.value || "";
+				const valueServices = Number(selected?.value) || 0;
 				setFormData((prevData) => {
 					return {
 						...prevData,
-						service: {
-							name: valueServices,
-							specialist: {
-								id: "",
-								name: "",
-							},
-						},
+						service_id: valueServices,
 					};
 				});
 				break;
@@ -161,13 +150,7 @@ function CAForm() {
 				setFormData((prevData) => {
 					return {
 						...prevData,
-						service: {
-							...prevData.service,
-							specialist: {
-								id: selected?.value || "",
-								name: selected?.label || "",
-							},
-						},
+						specialist_id: Number(selected?.value),
 					};
 				});
 				break;

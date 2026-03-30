@@ -1,85 +1,127 @@
-import { useHttp } from "../hooks/http.hook";
 import hasRequiredFields from "../utils/hasRequiredFields";
 import dayjs from "dayjs";
 import customParseFormat from "dayjs/plugin/customParseFormat";
 import {
-	ActiveAppointment,
 	IAppointment,
+	IAppointmentCreate,
 } from "../shared/interfaces/appointment.interface";
-import { TypePeople } from "../components/customersList/CustomersList";
-import { ICustomer } from "../shared/interfaces/customer.interface";
-import { ISpecialist } from "../shared/interfaces/specialist.interface";
+import { supabase } from "../libs/supabase/client";
+import { normalaizeData } from "../utils/normalizeData";
 
 dayjs.extend(customParseFormat);
 
-const requiredFields = ["id", "date", "name", "service", "phone", "canceled"];
+const requiredFields = [
+	"id",
+	"date",
+	"customers",
+	"services",
+	"specialists",
+	"canceled",
+];
 
 const useAppointmentService = () => {
-	const { loadingStatus, request } = useHttp();
-	const _apiBase = "http://localhost:3001/appointments";
-
 	const getAllAppointments = async (): Promise<IAppointment[]> => {
-		const res = await request({ url: _apiBase });
-		if (
-			res.every((item: IAppointment) => hasRequiredFields(item, requiredFields))
-		) {
-			return res.sort(function (a: IAppointment, b: IAppointment) {
-				return new Date(a.date).getTime() - new Date(b.date).getTime();
-			});
-		} else {
-			throw new Error("Data doesnt have all the fields");
+		try {
+			const { data, error } = await supabase
+				.from("appointments")
+				.select(
+					`id, date, canceled, customers (id, name, phone), specialists (id, name), services(id, name)`,
+				)
+				.order("date", { ascending: true });
+			console.log(data);
+			if (error) {
+				throw new Error("Полученные данные не соответствуют требованиям");
+			}
+			if (
+				data &&
+				data.every((item) => hasRequiredFields(item, requiredFields)) &&
+				data.length !== 0
+			) {
+				return data.map((item) => ({
+					...item,
+					customers: normalaizeData(item.customers),
+					specialists: normalaizeData(item.specialists),
+					services: normalaizeData(item.services),
+				}));
+			} else {
+				throw new Error("Полученные данные не соответствуют требованиям");
+			}
+		} catch (error) {
+			throw new Error(`Ошибка получения данных: ${error}`);
 		}
 	};
 
-	// const getAllActiveAppointmens = async (): Promise<IAppointment[]> => {
-	// 	const res = await request({ url: _apiBase });
-	// 	if (
-	// 		res.every((item: IAppointment) => hasRequiredFields(item, requiredFields))
-	// 	) {
-	// 		return res.filter((item: IAppointment) => item.canceled === true);
-	// 	} else {
-	// 		throw new Error("Data doesnt have all the fields");
-	// 	}
-	// };
-	const getAllActiveAppointmens = async (): Promise<ActiveAppointment[]> => {
+	const getAllActiveAppointmens = async (): Promise<IAppointment[]> => {
 		const base = await getAllAppointments();
-		const transformed: ActiveAppointment[] = base
-			.filter((item) => {
-				return !item.canceled && dayjs(item.date).diff(undefined, "m") > 0;
-			})
-			.map((item) => {
-				return {
-					id: item.id,
-					date: item.date,
-					name: item.name,
-					service: item.service,
-					phone: item.phone,
-				};
-			});
+		const transformed: IAppointment[] = base.filter((item) => {
+			return !item.canceled && dayjs(item.date).diff(undefined, "m") > 0;
+		});
 		return transformed;
 	};
 
+	const getPersonalAppointments = async (
+		id: string | undefined,
+		type: string | undefined,
+	) => {
+		try {
+			const filtredId = type === "customers" ? "customer_id" : "specialist_id";
+			const { data, error } = await supabase
+				.from("appointments")
+				.select(
+					"id, date, canceled, customers (id, name, phone), specialists (id, name), services (id, name)",
+				)
+				.eq(filtredId, Number(id))
+				.order("date", { ascending: true });
+			if (error) {
+				console.log(`Ошибка получения данных: ${error}`);
+				throw new Error(`Ошибка получения данных: ${error}`);
+			}
+
+			return data.map((item) => ({
+				...item,
+				customers: normalaizeData(item.customers),
+				specialists: normalaizeData(item.specialists),
+				services: normalaizeData(item.services),
+			}));
+		} catch (error) {
+			throw new Error(`Ошибка получения данных: ${error}`);
+		}
+	};
+
 	const getMostPopularSpecialist = async (
-		customersId: string | number
+		customersId: string | number,
 	): Promise<string> => {
-		const allAppointmentCustomer = (await getAllAppointments()).filter(
-			(item) =>
-				item.phone.replace(/\D/g, "").toString() === customersId.toString()
+		const { data: allAppointmentCustomer, error } = await supabase
+			.from("appointments")
+			.select(`specialist_id, specialists (name, id)`)
+			.eq("customer_id", customersId);
+		console.log(
+			`Функция самого популярного специалиста возвращает ${allAppointmentCustomer}`,
 		);
+		console.log(allAppointmentCustomer);
+		if (
+			error ||
+			!allAppointmentCustomer ||
+			allAppointmentCustomer.length === 0
+		) {
+			console.log(error);
+			return "Not Specialist";
+		}
+
 		const specialistCount = new Map<
 			string,
 			{ name: string; id: string | number; count: number }
 		>();
 
 		allAppointmentCustomer.forEach((item) => {
-			const key = item.service.specialist.id.toString();
+			const key = item.specialist_id.toString();
 			if (specialistCount.has(key)) {
 				const specialistData = specialistCount.get(key)!;
 				specialistData.count++;
 			} else {
 				specialistCount.set(key, {
-					name: item.service.specialist.name,
-					id: item.service.specialist.id,
+					name: normalaizeData(item.specialists)[0].name,
+					id: item.specialist_id,
 					count: 1,
 				});
 			}
@@ -93,104 +135,62 @@ const useAppointmentService = () => {
 			if (count.count > maxCount) {
 				maxCount = count.count;
 				mostPopularSpecialist = count.name;
+				console.log(speciliast);
 			}
 		}
 
 		return mostPopularSpecialist || "Not Specialist";
 	};
 
-	const patchCanceledAppointmens = async (
-		id: number | string
-	): Promise<any> => {
-		return await request({
-			url: `${_apiBase}/${id}`,
-			method: "PATCH",
-			body: JSON.stringify({ canceled: true }),
-		});
+	const updateAppointemens = async (
+		id: number,
+		updates: Partial<IAppointment>,
+	) => {
+		const { data, error } = await supabase
+			.from("appointments")
+			.update(updates)
+			.eq("id", id)
+			.select()
+			.single();
+
+		if (error) {
+			console.log("Обновление данных не удалось");
+			return null;
+		}
+		return data;
 	};
 
-	const createNewAppointmen = async (body: IAppointment) => {
+	const patchCanceledAppointmens = async (id: number): Promise<any> => {
+		return await updateAppointemens(id, { canceled: true });
+	};
+
+	const createNewAppointmen = async (
+		body: IAppointmentCreate,
+	): Promise<IAppointmentCreate | null> => {
 		const id = new Date().getTime();
 		body["id"] = id;
 		body["date"] = dayjs(body.date, "DD/MM/YYYY HH:mm").format(
-			"YYYY-MM-DDTHH:mm"
+			"YYYY-MM-DDTHH:mm",
 		);
+		const { data, error } = await supabase
+			.from("appointments")
+			.insert([body])
+			.select()
+			.single();
 
-		return await request({
-			url: _apiBase,
-			method: "POST",
-			body: JSON.stringify(body),
-		});
-	};
-
-	const addOldCustomerServices = async (id: string | number) => {
-		const allServices = (await getAllAppointments())
-			.filter(
-				(item) => item.phone.replace(/\D/g, "").toString() === id.toString()
-			)
-			.map((item) => item.service.name);
-		if (allServices) {
-			return Array.from(new Set(allServices));
-		} else {
-			return [];
+		if (error) {
+			console.log(`Создать заказ: ${body.id} не удалось.`);
+			return null;
 		}
-	};
-
-	const changeDataPersonalInAppointment = async (
-		oldId: string | undefined,
-		body: ICustomer | ISpecialist,
-		type: TypePeople
-	) => {
-		const base = await getAllAppointments();
-		const filtredData = base.filter((item) => {
-			if (type === "customers") {
-				return item.phone.replace(/\D/g, "") === oldId;
-			} else {
-				return item.service.specialist.id.toString() === oldId?.toString();
-			}
-		});
-		console.log(filtredData);
-		const updateAppointment = filtredData.map((item) => {
-			if (type === "customers") {
-				console.log(`Выполняется ${type}`);
-				return request({
-					url: `${_apiBase}/${item.id}`,
-					method: "PATCH",
-					body: JSON.stringify({
-						...item,
-						name: body.name,
-						phone: body.phone,
-					}),
-				});
-			} else {
-				console.log(`Выполняется ${type}`);
-				return request({
-					url: `${_apiBase}/${item.id}`,
-					method: "PATCH",
-					body: JSON.stringify({
-						...item,
-						service: {
-							...item.service,
-							specialist: {
-								name: body.name,
-								id: body.id,
-							},
-						},
-					}),
-				});
-			}
-		});
-		return await Promise.all(updateAppointment);
+		return data;
 	};
 
 	return {
-		loadingStatus,
 		getAllAppointments,
 		getAllActiveAppointmens,
 		patchCanceledAppointmens,
 		createNewAppointmen,
-		changeDataPersonalInAppointment,
-		addOldCustomerServices,
+		getPersonalAppointments,
 		getMostPopularSpecialist,
 	};
 };

@@ -2,12 +2,12 @@ import { ChangeEvent, FormEvent, useState, useEffect } from "react";
 import useMaterialsStore from "../../context/materials/materialsContext";
 import { useMaterialsService } from "../../services/MaterialsService";
 import "./materialsForm.scss";
-import { IServicesOptional } from "../../shared/interfaces/services.interface";
+import { ISelectOptional } from "../../shared/interfaces/services.interface";
 import { IMaterial } from "../../shared/interfaces/materials.interface";
 import MaterialsFormFields from "../materialsFormFields/materilasFormFields";
 
 interface IMaterialsForm {
-	type: "order" | "add";
+	type: "order" | "add" | "delete";
 }
 
 interface IMaterialsFields extends IMaterial {
@@ -16,16 +16,20 @@ interface IMaterialsFields extends IMaterial {
 
 function MaterialsForm({ type }: IMaterialsForm) {
 	const {
-		getMaterials,
 		getMaterialsOptinal,
 		addNewMaterials,
 		newOrderMaterials,
+		deleteMaterialsQuant,
 	} = useMaterialsService();
 	const changeMaterials = useMaterialsStore((state) => state.changeMaterials);
+	const materials = useMaterialsStore((state) => state.materials);
 	const [creationStatus, setCreationStatus] = useState<boolean>(false);
 	const [selectOptionsMaterials, setSelectOptionsMaterial] = useState<
-		IServicesOptional[]
+		ISelectOptional[]
 	>([]);
+	const materialsMap = new Map(
+		materials.map((material) => [material.id, material.quantity]),
+	);
 
 	const [btnAddStatus, setBtnAddStatus] = useState<boolean>(false);
 	const [btnDelStatus, setBtnDelStatus] = useState<boolean>(false);
@@ -52,20 +56,22 @@ function MaterialsForm({ type }: IMaterialsForm) {
 	const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
 		e.preventDefault();
 		setCreationStatus(true);
+		setBtnDelStatus(true);
 		switch (type) {
 			case "order":
 				const idOrder = Date.now();
-				newOrderMaterials({
-					id: idOrder.toString(),
+				const orderItems = {
+					id: String(idOrder),
 					order: selectedFields.map((item) => {
 						return {
-							id: item.id,
-							name: item.name,
-							quantity: item.quantity,
+							material_id: item.id,
+							quantity: Number(item.quantity),
 						};
 					}),
-				})
-					.then(() => {
+				};
+				newOrderMaterials(orderItems)
+					.then((res) => {
+						console.log(res);
 						setCreationStatus(false);
 						setSelectedFields([
 							{
@@ -76,9 +82,12 @@ function MaterialsForm({ type }: IMaterialsForm) {
 							},
 						]);
 						setBtnDelStatus(false);
+						console.log(`Успешно создан заказ №${res.id}`);
 					})
 					.catch(() => {
 						alert(`Не удалось отправить заказ ${idOrder}`);
+						setCreationStatus(false);
+						setBtnDelStatus(false);
 					});
 				break;
 			case "add":
@@ -90,7 +99,8 @@ function MaterialsForm({ type }: IMaterialsForm) {
 					};
 				});
 				addNewMaterials(newMat)
-					.then(() => {
+					.then((res) => {
+						console.log(res);
 						setCreationStatus(false);
 						setSelectedFields([
 							{
@@ -101,50 +111,98 @@ function MaterialsForm({ type }: IMaterialsForm) {
 							},
 						]);
 						setBtnDelStatus(false);
-						getMaterials()
-							.then((res) => {
-								changeMaterials(res);
-							})
-							.catch(() => {
-								console.log("Не удалось загрузить список материалов");
-							});
+						changeMaterials(res);
 					})
 					.catch(() => {
 						alert(`Не удалось добавить новые материалы`);
 						setBtnDelStatus(false);
+						setCreationStatus(false);
+					});
+				break;
+			case "delete":
+				const delMat: IMaterial[] = selectedFields.map((item) => {
+					return {
+						id: item.id,
+						name: item.name,
+						quantity: item.quantity,
+					};
+				});
+				deleteMaterialsQuant(delMat)
+					.then((res) => {
+						console.log(res);
+						setCreationStatus(false);
+						setSelectedFields([
+							{
+								idFields: 1,
+								id: "",
+								name: "",
+								quantity: 0,
+							},
+						]);
+						setBtnDelStatus(false);
+						changeMaterials(res);
+					})
+					.catch(() => {
+						alert(`Не удалось списать материалы`);
+						setBtnDelStatus(false);
+						setCreationStatus(false);
 					});
 				break;
 		}
 	};
 
 	const handleChangeSelect = (
-		selected: IServicesOptional | null,
-		idFields: number
+		selected: ISelectOptional | null,
+		idFields: number,
 	) => {
 		setSelectedFields((prev) =>
 			prev.map((item) =>
 				item.idFields === idFields
 					? {
 							...item,
-							id: selected?.value || "",
+							id: selected?.value.toString() || "",
 							name: selected?.label || "",
-					  }
-					: item
-			)
+						}
+					: item,
+			),
 		);
 	};
 
-	const handleChange = (e: ChangeEvent<HTMLInputElement>, idFields: number) => {
-		const { value } = e.target;
+	const handleChange = (
+		e: ChangeEvent<HTMLInputElement>,
+		idFields: number,
+		selectedOptions: ISelectOptional,
+	) => {
+		let value = e.target.value;
+
+		if (value && value.startsWith("0") && value.length > 1) {
+			// Убираем все ведущие нули
+			value = value.replace(/^0+/, "");
+
+			// Обновляем значение напрямую в DOM
+			e.target.value = value;
+		}
+
 		setSelectedFields((prev) =>
 			prev.map((item) =>
 				item.idFields === idFields
 					? {
 							...item,
-							quantity: +value,
-					  }
-					: item
-			)
+							quantity:
+								type === "delete"
+									? +Math.max(
+											0,
+											Math.min(
+												Number(
+													materialsMap.get(selectedOptions.value.toString()),
+												),
+												Number(value) || 0,
+											),
+										)
+									: +Math.max(0, Math.min(100, Number(value) || 0)),
+						}
+					: item,
+			),
 		);
 	};
 
@@ -170,7 +228,7 @@ function MaterialsForm({ type }: IMaterialsForm) {
 
 	const delBlockMaterial = (idFields: number) => {
 		setSelectedFields((prev) =>
-			prev.filter((item) => item.idFields !== idFields)
+			prev.filter((item) => item.idFields !== idFields),
 		);
 		if (selectedFields.length < 3) {
 			setBtnDelStatus(false);
@@ -180,7 +238,7 @@ function MaterialsForm({ type }: IMaterialsForm) {
 	const renderBlockMaterials = (arr: IMaterialsFields[]) => {
 		return arr.map((item) => {
 			const selectOptions = selectOptionsMaterials.filter((option) =>
-				arr.every((item) => item.id !== option.value)
+				arr.every((item) => item.id !== option.value),
 			);
 
 			return (
@@ -204,51 +262,28 @@ function MaterialsForm({ type }: IMaterialsForm) {
 
 	return (
 		<form className="materialsForm" onSubmit={handleSubmit}>
-			<div className="materialsForm__title">
-				{type.charAt(0).toLocaleUpperCase()}
-				{type.slice(1)} materials
-			</div>
+			<details>
+				<summary className="materialsForm__title">
+					{type.charAt(0).toLocaleUpperCase()}
+					{type.slice(1)} materials
+				</summary>
 
-			{renderBlockMaterials(selectedFields)}
+				{renderBlockMaterials(selectedFields)}
 
-			{/* <label htmlFor="name">
-				Name<span>*</span>
-			</label>
-			<Select
-				name="material"
-				styles={customSelectStyle}
-				options={selectOptionsMaterials}
-				value={selectedOptionsMaterial}
-				onChange={handleChangeSelect}
-				placeholder="Material name"
-				noOptionsMessage={() => "Нет доступных вариантов"}
-			/>
-			<label htmlFor="quantity">
-				Quantity<span>*</span>
-			</label>
-			<input
-				type="number"
-				name="quantity"
-				id="quantity"
-				placeholder="Select quantity"
-				required
-				value={formData.quantity}
-				onChange={handleChange}
-			/> */}
+				<button
+					type="button"
+					className="materials__add"
+					onClick={addBlockMaterial}
+					disabled={btnAddStatus}
+				>
+					+
+				</button>
 
-			<button
-				type="button"
-				className="materials__add"
-				onClick={addBlockMaterial}
-				disabled={btnAddStatus}
-			>
-				+
-			</button>
-
-			<button disabled={creationStatus}>
-				{type.charAt(0).toLocaleUpperCase()}
-				{type.slice(1)}
-			</button>
+				<button disabled={creationStatus}>
+					{type.charAt(0).toLocaleUpperCase()}
+					{type.slice(1)}
+				</button>
+			</details>
 		</form>
 	);
 }

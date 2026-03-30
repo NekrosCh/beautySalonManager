@@ -1,4 +1,4 @@
-import { useContext, useEffect } from "react";
+import { useContext, useEffect, useState } from "react";
 import CustomersRecordsItem from "../customersRecordsItem/customersRecordsItem";
 import { AppointmentContext } from "../../context/appointmens/AppointmensContext";
 import Spinner from "../spinner/Spinner";
@@ -8,6 +8,7 @@ interface ICRLProps {
 	customersId: string | undefined;
 	type: string | undefined;
 }
+
 function CustomersRecordsList({ customersId, type }: ICRLProps) {
 	const { allAppointmens, loadingStatus, getPersonalAppointments } =
 		useContext(AppointmentContext);

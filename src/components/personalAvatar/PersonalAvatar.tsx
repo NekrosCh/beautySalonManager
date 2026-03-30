@@ -1,46 +1,50 @@
 import BtnX from "../ui/btnX/btnX";
 import Spinner from "../spinner/Spinner";
-import { ChangeEvent, useEffect, useRef, useState } from "react";
+import { ChangeEvent, useRef, useState } from "react";
 import avatarImg from "../../images/avatar.png";
 import { useSupabaseStorage } from "../../libs/supabase/storage";
 import "./personalAvatar.scss";
+import { TypePeople } from "../customersList/CustomersList";
 interface IAvatarProps {
 	personalId: string | undefined;
+	baseAvatarUrl: string | undefined;
+	type: TypePeople;
 }
 
-function PersonalAvatar({ personalId }: IAvatarProps) {
-	const { getPersonalAvatarUrl, uploadAvatar, deleteAvatar } =
-		useSupabaseStorage();
-	const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+function PersonalAvatar({ personalId, baseAvatarUrl, type }: IAvatarProps) {
+	const { uploadAvatar, deleteAvatar } = useSupabaseStorage();
+	const [avatarUrl, setAvatarUrl] = useState<string | undefined>(baseAvatarUrl);
 	const inputRef = useRef<HTMLInputElement>(null);
-	const [deleteBtnStatus, setDeleteBtnStatus] = useState<boolean>(false);
+	const [deleteBtnStatus, setDeleteBtnStatus] = useState<boolean>(
+		Boolean(baseAvatarUrl),
+	);
 	const [deleteBtnVisible, setDeleteBtnVisible] = useState<boolean>(false);
 	const [loadingStatus, setLoadingStatus] = useState<boolean>(false);
 
-	useEffect(() => {
-		loadAvatar();
-	}, []);
+	// useEffect(() => {
+	// 	loadAvatar();
+	// }, []);
 
-	const loadAvatar = () => {
-		if (personalId) {
-			setLoadingStatus(true);
-			getPersonalAvatarUrl(personalId)
-				.then((url) => {
-					setLoadingStatus(false);
-					setAvatarUrl(url);
-					if (url) {
-						setDeleteBtnStatus(true);
-					}
-				})
-				.catch(() => {
-					console.log(`Не удалось загрузить аватар`);
-					setLoadingStatus(false);
-				})
-				.finally(() => {
-					setLoadingStatus(false);
-				});
-		}
-	};
+	// const loadAvatar = () => {
+	// 	if (personalId) {
+	// 		setLoadingStatus(true);
+	// 		getPersonalAvatarUrl(personalId)
+	// 			.then((url) => {
+	// 				setLoadingStatus(false);
+	// 				setAvatarUrl(url);
+	// 				if (url) {
+	// 					setDeleteBtnStatus(true);
+	// 				}
+	// 			})
+	// 			.catch(() => {
+	// 				console.log(`Не удалось загрузить аватар`);
+	// 				setLoadingStatus(false);
+	// 			})
+	// 			.finally(() => {
+	// 				setLoadingStatus(false);
+	// 			});
+	// 	}
+	// };
 
 	const inputOpen = () => {
 		if (inputRef.current) {
@@ -50,7 +54,7 @@ function PersonalAvatar({ personalId }: IAvatarProps) {
 
 	const changeInputUploadAvatar = (
 		e: ChangeEvent<HTMLInputElement>,
-		personalId: string | undefined
+		personalId: string | undefined,
 	) => {
 		const fileAvatar = e.target.files?.[0];
 
@@ -60,7 +64,7 @@ function PersonalAvatar({ personalId }: IAvatarProps) {
 		}
 
 		console.log(
-			`Выбран файл: ${fileAvatar.name}; размером: ${fileAvatar.size}; тип: ${fileAvatar.type} `
+			`Выбран файл: ${fileAvatar.name}; размером: ${fileAvatar.size}; тип: ${fileAvatar.type} `,
 		);
 
 		if (!fileAvatar.type.startsWith("image/")) {
@@ -75,7 +79,7 @@ function PersonalAvatar({ personalId }: IAvatarProps) {
 
 		if (fileAvatar && personalId) {
 			setLoadingStatus(true);
-			uploadAvatar(personalId, fileAvatar)
+			uploadAvatar(personalId, fileAvatar, type)
 				.then((res) => {
 					setAvatarUrl(res);
 					setDeleteBtnStatus(true);
@@ -94,8 +98,8 @@ function PersonalAvatar({ personalId }: IAvatarProps) {
 
 	const deleteAvatars = () => {
 		if (personalId) {
-			deleteAvatar(personalId).then(() => {
-				setAvatarUrl(null);
+			deleteAvatar(personalId, type).then(() => {
+				setAvatarUrl("");
 				setDeleteBtnStatus(false);
 			});
 		}

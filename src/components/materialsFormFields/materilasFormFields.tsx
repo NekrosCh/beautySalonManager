@@ -2,21 +2,22 @@ import { ChangeEvent } from "react";
 import { customSelectStyle } from "../../utils/selectStyle";
 import "./materialsFormFields.scss";
 import Select from "react-select";
-import { IServicesOptional } from "../../shared/interfaces/services.interface";
+import { ISelectOptional } from "../../shared/interfaces/services.interface";
 
 interface IMaterialsFormFields {
-	selectOptions: IServicesOptional[];
-	selectedOptions: IServicesOptional;
+	selectOptions: ISelectOptional[];
+	selectedOptions: ISelectOptional;
 	idFields: number;
 	quantity: number;
 	btnDelStatus: boolean;
 	handleChangeSelect: (
-		selected: IServicesOptional | null,
-		idFields: number
+		selected: ISelectOptional | null,
+		idFields: number,
 	) => void;
 	handleChange: (
 		selected: ChangeEvent<HTMLInputElement>,
-		idFields: number
+		idFields: number,
+		selectedOptions: ISelectOptional,
 	) => void;
 	delBlockMaterial: (idFields: number) => void;
 }
@@ -52,10 +53,10 @@ function MaterialsFormFields({
 				type="number"
 				name="quantity"
 				id="quantity"
-				placeholder="Select quantity"
+				placeholder="0"
 				required
 				value={quantity}
-				onChange={(e) => handleChange(e, idFields)}
+				onChange={(e) => handleChange(e, idFields, selectedOptions)}
 			/>
 			{btnDelStatus ? (
 				<button

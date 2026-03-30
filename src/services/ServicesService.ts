@@ -1,22 +1,27 @@
-import { useHttp } from "../hooks/http.hook";
-import { IServicesOptional } from "../shared/interfaces/services.interface";
+import { supabase } from "../libs/supabase/client";
+import {
+	ISelectOptional,
+	IServices,
+} from "../shared/interfaces/services.interface";
 
 export const useServicesService = () => {
-	const { request, loadingStatus } = useHttp();
+	const getServices = async (): Promise<IServices[]> => {
+		const { data, error } = await supabase.from("services").select("*");
 
-	const _apiUsers = "http://localhost:3001/services";
+		if (error) {
+			throw error;
+		}
 
-	const getServices = async (): Promise<string[]> => {
-		return await request({ url: `${_apiUsers}` });
+		return data;
 	};
 
-	const getServicesOptinal = async (): Promise<IServicesOptional[]> => {
+	const getServicesOptinal = async (): Promise<ISelectOptional[]> => {
 		const base = await getServices();
-		const optional: IServicesOptional[] = base.map((item) => {
-			return { value: item, label: item };
+		const optional: ISelectOptional[] = base.map((item) => {
+			return { value: item.id, label: item.name };
 		});
 		return optional;
 	};
 
-	return { getServices, getServicesOptinal, loadingStatus };
+	return { getServices, getServicesOptinal };
 };

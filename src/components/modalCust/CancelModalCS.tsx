@@ -21,7 +21,7 @@ function CancelModalCS({ handleClose, selectedId, isOpen }: IModalProps) {
 	const { personal } = useParams<Params>();
 	console.log(`Personal сейчас${personal}`);
 
-	const { getCustomers, deleteCustomer, getSpecialists } = useCustomerService();
+	const { getCustomers, deletePersonal, getSpecialists } = useCustomerService();
 
 	const changeCustomers = useCustomersStore((state) => state.changeCustomers);
 
@@ -54,7 +54,7 @@ function CancelModalCS({ handleClose, selectedId, isOpen }: IModalProps) {
 
 	const cancelCustomer = (id: number | string) => {
 		setBtnDisabled(true);
-		deleteCustomer(id, personal)
+		deletePersonal(id, personal)
 			.then(() => {
 				setCancelStatus(true);
 				console.log(`в момент запроса cancelStatus: ${cancelStatus}`);
@@ -108,8 +108,8 @@ function CancelModalCS({ handleClose, selectedId, isOpen }: IModalProps) {
 							{cancelStatus === null
 								? ""
 								: cancelStatus
-								? "Success"
-								: "Error, please try again"}
+									? "Success"
+									: "Error, please try again"}
 						</div>
 					</div>
 				</div>

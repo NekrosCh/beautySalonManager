@@ -1,15 +1,19 @@
+import { TypePeople } from "../../components/customersList/CustomersList";
+import useCustomerService from "../../services/CustomerAndSpecialistService";
 import { supabase } from "./client";
 
 const BUCKET_NAME = "personal-avatars";
 
 export const useSupabaseStorage = () => {
+	const { updatePersonal } = useCustomerService();
 	const uploadAvatar = async (
 		personalId: string,
-		file: File
+		file: File,
+		type: TypePeople,
 	): Promise<string> => {
 		try {
 			//
-			await deleteAvatar(personalId);
+			await deleteAvatar(personalId, type);
 
 			const fileExt = file.name.split(".").pop();
 			const fileName = `${personalId}_${Date.now()}.${fileExt}`;
@@ -33,6 +37,8 @@ export const useSupabaseStorage = () => {
 
 			console.log("Публичная ссылка:", publicUrl);
 
+			await updatePersonal(personalId, type, { avatar_url: publicUrl });
+
 			return publicUrl;
 		} catch (error) {
 			console.error("Полная ошибка загрузки аватара:", error);
@@ -41,7 +47,7 @@ export const useSupabaseStorage = () => {
 	};
 
 	const getPersonalAvatarUrl = async (
-		personalId: string
+		personalId: string,
 	): Promise<string | null> => {
 		try {
 			const { data: files, error } = await supabase.storage
@@ -53,7 +59,7 @@ export const useSupabaseStorage = () => {
 			}
 
 			const avatarFile = files.find((file) =>
-				file.name.startsWith(`${personalId}_`)
+				file.name.startsWith(`${personalId}_`),
 			);
 
 			if (!avatarFile) {
@@ -72,7 +78,10 @@ export const useSupabaseStorage = () => {
 		}
 	};
 
-	const deleteAvatar = async (personalId: string): Promise<void> => {
+	const deleteAvatar = async (
+		personalId: string,
+		type: TypePeople,
+	): Promise<void> => {
 		try {
 			const { data: files, error: errorList } = await supabase.storage
 				.from(BUCKET_NAME)
@@ -82,7 +91,7 @@ export const useSupabaseStorage = () => {
 			}
 
 			const deleteAvatarFile = files?.find((file) =>
-				file.name.startsWith(`${personalId}_`)
+				file.name.startsWith(`${personalId}_`),
 			);
 
 			if (deleteAvatarFile) {
@@ -94,6 +103,7 @@ export const useSupabaseStorage = () => {
 					console.warn("Не удалось удалить старые файлы:", errorDelete);
 				} else {
 					console.log("Старый аватар удален");
+					await updatePersonal(personalId, type, { avatar_url: "" });
 				}
 			} else {
 				console.log(`Аватар не найден для пользователя:${personalId}`);

@@ -1,82 +1,85 @@
-import { useHttp } from "../hooks/http.hook";
+import { supabase } from "../libs/supabase/client";
 import {
 	IMaterial,
 	IMaterialOrder,
 } from "../shared/interfaces/materials.interface";
-import { IServicesOptional } from "../shared/interfaces/services.interface";
+import { ISelectOptional } from "../shared/interfaces/services.interface";
 
 export const useMaterialsService = () => {
-	const { request, loadingStatus } = useHttp();
-
-	const _apiMaterials = "http://localhost:3001/materials";
-	const _apiOrderMaterials = "http://localhost:3001/materialsOrder";
-
 	const getMaterials = async (): Promise<IMaterial[]> => {
-		return await request({ url: `${_apiMaterials}` });
+		const { data, error } = await supabase
+			.from("materials")
+			.select("id, name, quantity")
+			.order("name", { ascending: true });
+
+		if (error) {
+			throw error;
+		}
+
+		return data.length !== 0 ? data : [];
 	};
 
 	const getMaterial = async (id: string): Promise<IMaterial> => {
-		return request({
-			url: `${_apiMaterials}/${id}`,
-		});
+		const { data, error } = await supabase
+			.from("materials")
+			.select("id, name, quantity")
+			.eq("id", id)
+			.single();
+		if (error) {
+			throw error;
+		}
+
+		return data;
 	};
 
-	// const addNewMaterials = (body: IMaterial) => {
-	// 	return getMaterial(body.id).then((res) => {
-	// 		const newMaterial = { ...res, quantity: res.quantity + body.quantity };
-	// 		return request({
-	// 			url: `${_apiMaterials}/${res.id}`,
-	// 			method: "PATCH",
-	// 			body: JSON.stringify(newMaterial),
-	// 		});
-	// 	});
-	// };
-
-	// const addNewMaterials = async (body: IMaterial[]) => {
-	// 	const base = await getMaterials();
-	// 	const newMaterial = base.map((item) => {
-	// 		const addMat = body.find((obj) => obj.id === item.id);
-	// 		if (addMat) {
-	// 			return { ...item, quantity: item.quantity + addMat.quantity };
-	// 		}
-	// 		return item;
-	// 	});
-	// 	console.log(newMaterial);
-	// 	return request({
-	// 		url: _apiMaterials,
-	// 		method: "PUT",
-	// 		body: JSON.stringify(newMaterial),
-	// 	});
-	// };
-
-	const addNewMaterials = async (body: IMaterial[]) => {
-		const base = await getMaterials();
-		const updateMaterial = body.map((item) => {
-			const baseMat = base.find((obj) => obj.id === item.id);
-			return request({
-				url: `${_apiMaterials}/${item.id}`,
-				method: "PATCH",
-				body: JSON.stringify({
-					...baseMat,
-					quantity: baseMat!.quantity + item.quantity,
-				}),
-			});
+	const addNewMaterials = async (body: IMaterial[]): Promise<IMaterial[]> => {
+		const { data, error } = await supabase.rpc("increment_materials", {
+			material_updates: body,
 		});
-		const results = await Promise.all(updateMaterial);
-		return results;
+
+		if (error) throw error;
+
+		return data.materials;
+	};
+
+	const deleteMaterialsQuant = async (
+		body: IMaterial[],
+	): Promise<IMaterial[]> => {
+		const { data, error } = await supabase.rpc("decrement_materials", {
+			material_updates: body,
+		});
+
+		if (error) throw error;
+
+		if (!data.success) {
+			const errors = data.errors.join("\n");
+			throw new Error(errors);
+		}
+
+		return data.materials;
 	};
 
 	const newOrderMaterials = async (body: IMaterialOrder) => {
-		return request({
-			url: _apiOrderMaterials,
-			method: "POST",
-			body: JSON.stringify(body),
+		const { data, error } = await supabase.rpc("create_material_order_simple", {
+			p_order_id: body.id,
+			p_order_items: body.order,
 		});
+
+		if (error) {
+			console.error("🔴 ОШИБКА:", {
+				message: error.message,
+				details: error.details,
+				hint: error.hint,
+				code: error.code,
+			});
+			throw error;
+		}
+		return { id: data.order_id, order: data.items };
 	};
 
-	const getMaterialsOptinal = async (): Promise<IServicesOptional[]> => {
+	const getMaterialsOptinal = async (): Promise<ISelectOptional[]> => {
 		const base = await getMaterials();
-		const optional: IServicesOptional[] = base.map((item) => {
+		const optional: ISelectOptional[] = base.map((item) => {
 			return { value: item.id, label: item.name };
 		});
 		return optional;
@@ -85,9 +88,9 @@ export const useMaterialsService = () => {
 	return {
 		getMaterials,
 		getMaterialsOptinal,
-		loadingStatus,
 		addNewMaterials,
 		newOrderMaterials,
 		getMaterial,
+		deleteMaterialsQuant,
 	};
 };

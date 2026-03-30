@@ -1,8 +1,9 @@
-import React, { createContext, useReducer } from "react";
+import React, { createContext, useReducer, useState } from "react";
 import reducer, { IAppointmentlState } from "./reducer";
 import { ActionsTypes } from "./actions";
 import useAppointmentService from "../../services/AppointmentService";
 import { Value } from "react-calendar/dist/cjs/shared/types";
+import { loadingStatusOptions } from "../../hooks/http.hook";
 
 const initialState: IAppointmentlState = {
 	allAppointmens: [],
@@ -21,7 +22,7 @@ interface AppointmentContextValue extends IAppointmentlState {
 	setDateAndFilter: (newDate: Value) => void;
 	getPersonalAppointments: (
 		id: string | undefined,
-		type: string | undefined
+		type: string | undefined,
 	) => void;
 }
 
@@ -35,14 +36,19 @@ export const AppointmentContext = createContext<AppointmentContextValue>({
 	setDateAndFilter: (newDate: Value): void => {},
 	getPersonalAppointments: (
 		id: string | undefined,
-		type: string | undefined
+		type: string | undefined,
 	) => {},
 });
 
 const AppointmentContextProvider = ({ children }: ProviderProps) => {
 	const [state, dispatch] = useReducer(reducer, initialState);
-	const { loadingStatus, getAllAppointments, getAllActiveAppointmens } =
-		useAppointmentService();
+	const [loadingStatus, setLoadingStatus] =
+		useState<loadingStatusOptions>("idle");
+	const {
+		getAllAppointments,
+		getAllActiveAppointmens,
+		getPersonalAppointments,
+	} = useAppointmentService();
 
 	const value: AppointmentContextValue = {
 		allAppointmens: state.allAppointmens,
@@ -50,6 +56,7 @@ const AppointmentContextProvider = ({ children }: ProviderProps) => {
 		calendarDate: state.calendarDate,
 		loadingStatus: loadingStatus,
 		getAppointments: () => {
+			setLoadingStatus("loading");
 			getAllAppointments()
 				.then((data) => {
 					const filteredData = data.filter((item) => {
@@ -72,16 +79,19 @@ const AppointmentContextProvider = ({ children }: ProviderProps) => {
 							return item;
 						}
 					});
+					setLoadingStatus("idle");
 					dispatch({
 						type: ActionsTypes.SET_All_APPOINTMENTS,
 						payload: filteredData,
 					});
 				})
 				.catch(() => {
+					setLoadingStatus("error");
 					dispatch({ type: ActionsTypes.ERROR_FETCHING_APPOINTMENTS });
 				});
 		},
 		getActiveAppointmens: () => {
+			setLoadingStatus("loading");
 			getAllActiveAppointmens()
 				.then((data) => {
 					const filteredData = data.filter((item) => {
@@ -104,31 +114,29 @@ const AppointmentContextProvider = ({ children }: ProviderProps) => {
 							return item;
 						}
 					});
+					setLoadingStatus("idle");
 					dispatch({
 						type: ActionsTypes.SET_ACTIVE_APPOINTMENTS,
 						payload: filteredData,
 					});
 				})
 				.catch(() => {
+					setLoadingStatus("error");
 					dispatch({ type: ActionsTypes.ERROR_FETCHING_APPOINTMENTS });
 				});
 		},
 		getPersonalAppointments: (id, type) => {
-			getAllAppointments()
+			setLoadingStatus("loading");
+			getPersonalAppointments(id, type)
 				.then((data) => {
-					const filterData = data.filter((item) => {
-						if (type === "customers") {
-							return item.phone.replace(/\D/g, "") === id;
-						} else {
-							return item.service.specialist.id.toString() === id;
-						}
-					});
+					setLoadingStatus("idle");
 					dispatch({
 						type: ActionsTypes.SET_All_APPOINTMENTS,
-						payload: filterData,
+						payload: data,
 					});
 				})
 				.catch(() => {
+					setLoadingStatus("error");
 					dispatch({ type: ActionsTypes.ERROR_FETCHING_APPOINTMENTS });
 				});
 		},
