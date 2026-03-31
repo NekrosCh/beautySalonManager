@@ -16,7 +16,7 @@ const ManagerSignIn = ({ signInTrue }: IManagerSignInProps) => {
 	});
 
 	const [loginStatus, setLoginStatus] = useState<"success" | "error" | null>(
-		null
+		null,
 	);
 	const [btnStatus, setBtnStatus] = useState<boolean>(false);
 
@@ -87,8 +87,10 @@ const ManagerSignIn = ({ signInTrue }: IManagerSignInProps) => {
 						{loginStatus === null
 							? ""
 							: loginStatus === "success"
-							? "Вход выполнен"
-							: "Неправильный логин или пароль"}
+								? "Вход выполнен"
+								: loginStatus === "error"
+									? "Неправильный логин или пароль"
+									: ""}
 					</div>
 				</form>
 			</div>

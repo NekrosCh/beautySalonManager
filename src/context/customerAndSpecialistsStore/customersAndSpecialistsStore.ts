@@ -28,8 +28,8 @@ const useCustomersStore = create<ICustomerStore>()(
 				set((state) => {
 					state.customers = newCustomers;
 				}),
-		}))
-	)
+		})),
+	),
 );
 
 export default useCustomersStore;

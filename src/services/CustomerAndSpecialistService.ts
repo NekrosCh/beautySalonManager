@@ -22,6 +22,7 @@ const useCustomerService = () => {
 			.from("customers")
 			.select("*, appointments(services(*))")
 			.eq("id", id)
+			.eq("is_delete", false)
 			.single();
 		if (error) {
 			console.log("Ошибка загрузки");
@@ -65,6 +66,7 @@ const useCustomerService = () => {
 		const { data, error } = await supabase
 			.from("customers")
 			.select("*, appointments(services(*))")
+			.eq("is_delete", false)
 			.order("name", { ascending: true });
 
 		if (error) {
@@ -117,6 +119,7 @@ const useCustomerService = () => {
 			.from("specialists")
 			.select("*, specialist_services(services(*))")
 			.eq("id", id)
+			.eq("is_delete", false)
 			.single();
 		if (error) {
 			console.log("Ошибка при загрузке специалистов");
@@ -142,6 +145,7 @@ const useCustomerService = () => {
 		const { data, error } = await supabase
 			.from("specialists")
 			.select("*, specialist_services(services(*))")
+			.eq("is_delete", false)
 			.order("name", { ascending: true });
 		if (error) {
 			console.log("Ошибка при загрузке специалистов");
